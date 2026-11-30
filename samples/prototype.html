@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PranaYoga - Online Yoga & Wellness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sand: #F7F4EE;
+      --card-bg: #FFFFFF;
+      --primary-sage: #4A6B5D;
+      --primary-dark: #354E43;
+      --accent-teal: #4E9B97;
+      --accent-light: #E8F2EF;
+      --text-dark: #1E2923;
+      --text-muted: #6B7C73;
+      --border-color: #E2DDD5;
+      --danger: #D9534F;
+      --warning: #F39C12;
+      --success: #27AE60;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 20px rgba(44, 62, 53, 0.08);
+      --font: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #2C3E35;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-dark);
+      padding: 20px 0;
+    }
+
+    /* Mobile Outer Frame (Desktop view wrapper) */
+    .phone-container {
+      width: 100%;
+      max-width: 400px;
+      height: 840px;
+      background: var(--bg-sand);
+      border-radius: 40px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border: 8px solid #1A2620;
+    }
+
+    /* Phone Notch Header */
+    .notch-bar {
+      height: 28px;
+      background: var(--bg-sand);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dark);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .notch {
+      width: 120px;
+      height: 16px;
+      background: #1A2620;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      margin: 0 auto;
+    }
+
+    /* Screen Wrapper */
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hide Scrollbar */
+    .screen-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Utility Screens */
+    .view-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100%;
+      padding: 20px;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .view-screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Headings & Typography */
+    h1 { font-size: 24px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+    h2 { font-size: 18px; font-weight: 600; color: var(--text-dark); margin-bottom: 12px; }
+    h3 { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+    p { font-size: 14px; color: var(--text-muted); line-height: 1.4; }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* UI Components */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 221, 213, 0.6);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-sage);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: var(--accent-light);
+      color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary-sage);
+      color: var(--primary-sage);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      font-size: 14px;
+      background: #FFF;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary-sage);
+    }
+
+    .form-group textarea {
+      resize: none;
+      height: 70px;
+    }
+
+    .form-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent-teal);
+    }
+
+    .badge-sample {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-tag {
+      background: #E5E7EB;
+      color: #374151;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      height: 65px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 20%;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--primary-sage);
+    }
+
+    .nav-item.active svg {
+      stroke: var(--primary-sage);
+    }
+
+    /* Banner / Alerts */
+    .alert-banner {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    .alert-error { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .alert-success { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+    .alert-warning { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+
+    /* Modals */
+    .modal-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+      flex-direction: column;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-sand);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 24px 20px;
+      max-height: 90%;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Onboarding Carousel */
+    .slide-container {
+      text-align: center;
+      padding: 30px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .slide-illustration {
+      width: 140px;
+      height: 140px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      color: var(--primary-sage);
+    }
+
+    .dots-indicator {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border-color);
+      transition: all 0.3s;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--primary-sage);
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #EAE6DF;
+      color: var(--text-dark);
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .filter-chip.active {
+      background: var(--primary-sage);
+      color: #FFF;
+    }
+
+    /* Session List Item */
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #FFF;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Streaks Calendar */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .day-node {
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: #EAE6DF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .day-node.completed {
+      background: var(--primary-sage);
+      color: #FFF;
+    }
+
+    /* Player Timer */
+    .timer-display {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-align: center;
+      margin: 20px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    #toast {
+      position: absolute;
+      top: 40px;
+      left: 20px;
+      right: 20px;
+      background: #1E2923;
+      color: #FFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      animation: fadeIn 0.3s;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #CCC;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-sage);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-container">
+    <!-- Status Notch -->
+    <div class="notch-bar">
+      <span>9:41</span>
+      <div class="notch"></div>
+      <span>100%</span>
+    </div>
+
+    <!-- Toast Banner -->
+    <div id="toast">
+      <span id="toast-icon">ℹ️</span>
+      <span id="toast-msg">Notification message</span>
+    </div>
+
+    <!-- Main Dynamic Content Wrapper -->
+    <div class="screen-content">
+
+      <!-- ================= 1. AUTH SCREEN ================= -->
+      <div id="view-auth" class="view-screen active">
+        <div style="text-align: center; margin-top: 30px; margin-bottom: 24px;">
+          <div style="width: 60px; height: 60px; background: var(--primary-sage); border-radius: 20px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; color: white;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          </div>
+          <h1>PranaYoga</h1>
+          <p>Daily Wellness & Mindful Practice</p>
+        </div>
+
+        <div id="auth-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+        <!-- Segmented Auth Mode Switcher -->
+        <div style="display: flex; background: #EAE6DF; padding: 4px; border-radius: 10px; margin-bottom: 20px;">
+          <button id="tab-btn-register" class="btn btn-sm" style="flex: 1; background: #FFF;" onclick="switchAuthMode('register')">Register</button>
+          <button id="tab-btn-login" class="btn btn-sm" style="flex: 1; background: transparent;" onclick="switchAuthMode('login')">Log In</button>
+        </div>
+
+        <!-- Registration Form (US01) -->
+        <form id="form-register" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" placeholder="e.g. Priya Sharma" required>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number or Email</label>
+            <input type="text" id="reg-contact" placeholder="email@domain.com or 10-digit phone" required>
+          </div>
+          <div class="form-group">
+            <label>Create Password</label>
+            <input type="password" id="reg-password" placeholder="At least 6 characters" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Register & Request OTP</button>
+        </form>
+
+        <!-- Login Form (US02) -->
+        <form id="form-login" onsubmit="handleLogin(event)" style="display: none;">
+          <div class="form-group">
+            <label>Email or Mobile</label>
+            <input type="text" id="login-id" placeholder="user@example.com" required value="user@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-pass" placeholder="Enter password" required value="password123">
+          </div>
+          <div style="text-align: right; margin-bottom: 16px;">
+            <a href="#" onclick="openForgotPasswordModal()" style="font-size: 12px; color: var(--primary-sage); font-weight: 600; text-decoration: none;">Forgot Password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary">Secure Log In</button>
+          <div style="margin-top: 12px; font-size: 12px; color: var(--text-muted); text-align: center;">
+            Demo Credentials pre-filled for easy testing.
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= 2. ONBOARDING WALKTHROUGH (US03) ================= -->
+      <div id="view-onboarding" class="view-screen">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="badge">Walkthrough</span>
+          <button onclick="finishOnboarding()" style="background: none; border: none; color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer;">Skip</button>
+        </div>
+
+        <div class="slide-container">
+          <div id="ob-icon" class="slide-illustration">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <h2 id="ob-title">Short 5–15 Minute Sessions</h2>
+          <p id="ob-desc">Designed specifically for busy professionals and students. Incorporate yoga effortlessly into your daily schedule.</p>
+
+          <div class="dots-indicator">
+            <div class="dot active" id="dot-0"></div>
+            <div class="dot" id="dot-1"></div>
+            <div class="dot" id="dot-2"></div>
+          </div>
+        </div>
+
+        <button id="ob-next-btn" class="btn btn-primary" onclick="nextOnboardingSlide()">Continue</button>
+      </div>
+
+      <!-- ================= 3. PRIVATE HEALTH ASSESSMENT (US04) ================= -->
+      <div id="view-assessment" class="view-screen">
+        <h2>Private Health Assessment</h2>
+        <p class="subtitle">Tailor your experience safely. Required fields are marked (*).</p>
+
+        <div class="alert-banner alert-warning" style="font-size: 12px;">
+          🔒 <strong>Privacy Assurance:</strong> Your health details remain 100% private and protected by user consent controls.
+        </div>
+
+        <div id="assessment-error" class="alert-banner alert-error" style="display: none;"></div>
+
+        <form id="form-assessment" onsubmit="handleAssessmentSubmit(event)">
+          <!-- Required Fitness Level -->
+          <div class="form-group">
+            <label>Current Fitness Level *</label>
+            <select id="assess-level" required>
+              <option value="">Select your level...</option>
+              <option value="Beginner">Beginner (New to yoga)</option>
+              <option value="Intermediate">Intermediate (Occasional practice)</option>
+              <option value="Advanced">Advanced (Consistent practitioner)</option>
+            </select>
+          </div>
+
+          <!-- Required Primary Goal -->
+          <div class="form-group">
+            <label>Primary Wellness Goal *</label>
+            <select id="assess-goal" required>
+              <option value="">Select your main target...</option>
+              <option value="Flexibility">Flexibility & Posture</option>
+              <option value="Mental Peace">Mental Peace & Stress Relief</option>
+              <option value="Weight Loss">Weight Loss & Strength</option>
+              <option value="Daily Routine">Daily Routine Consistency</option>
+            </select>
+          </div>
+
+          <!-- Optional Health Notes (with char count criterion US04 AC3) -->
+          <div class="form-group">
+            <label>Health Notes / Specific Concerns (Optional)</label>
+            <textarea id="assess-notes" maxlength="200" placeholder="e.g. Lower back stiffness from desk work..." oninput="updateCharCount(this)"></textarea>
+            <div class="form-note">
+              <span>Optional field</span>
+              <span id="char-count">0/200</span>
+            </div>
+          </div>
+
+          <!-- Optional Time Preference -->
+          <div class="form-group">
+            <label>Preferred Daily Time (Optional)</label>
+            <select id="assess-time">
+              <option value="Morning">Morning (5-10 mins)</option>
+              <option value="Afternoon">Afternoon Break (5-15 mins)</option>
+              <option value="Evening">Evening Wind Down (10-15 mins)</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="skipOptionalAssessment()">Skip Optional & Save</button>
+            <button type="submit" class="btn btn-primary" style="flex: 1.5;">Save Profile</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= 4. MAIN APPLICATION VIEWS (With Bottom Nav) ================= -->
+      <div id="view-main" class="view-screen" style="padding: 0; display: none;">
+
+        <!-- Header -->
+        <div style="padding: 16px 20px 10px; background: #FFF; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.5px;">Welcome Back</div>
+            <h3 id="header-user-name">User Name</h3>
+          </div>
+          <button class="btn btn-sm btn-secondary" onclick="openModal('modal-eguru')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            e-Guru
+          </button>
+        </div>
+
+        <!-- Scrollable Tab Container -->
+        <div style="flex: 1; overflow-y: auto; padding: 16px 20px;">
+
+          <!-- TAB 1: HOME -->
+          <div id="tab-home" class="tab-content">
+            <!-- Dynamic Recommendation Section (US07) -->
+            <div id="rec-banner-container"></div>
+
+            <!-- Streak Card (US09) -->
+            <div class="card" style="background: linear-gradient(135deg, var(--primary-sage), var(--primary-dark)); color: white;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-size: 12px; opacity: 0.9;">Current Practice Streak</div>
+                  <div style="font-size: 28px; font-weight: 700; margin: 4px 0;" id="home-streak-count">3 Days 🔥</div>
+                  <div style="font-size: 12px; opacity: 0.85;">Keep it up to build a lasting habit!</div>
+                </div>
+                <button class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: #FFF;" onclick="switchTab('progress')">View Stats</button>
+              </div>
+            </div>
+
+            <!-- Quick Action Cards -->
+            <h2>Quick On-Demand Sessions (5–15 mins)</h2>
+            <div id="home-quick-sessions"></div>
+
+            <!-- Live 1-on-1 Instructor Launcher (US10) -->
+            <div class="card" style="margin-top: 10px;">
+              <div style="display: flex; gap: 12px; align-items: center;">
+                <div style="width: 44px; height: 44px; background: var(--accent-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent-teal);">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div style="flex: 1;">
+                  <h3>1-on-1 Certified Instructor</h3>
+                  <p style="font-size: 12px;">Book personalized guidance and posture corrections.</p>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" style="margin-top: 12px; width: 100%;" onclick="openModal('modal-booking')">Book Live Session</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: SESSIONS (US06) -->
+          <div id="tab-sessions" class="tab-content" style="display: none;">
+            <h2>Short Yoga Sessions</h2>
+            <p class="subtitle">Strictly constraint to 5–15 minutes duration.</p>
+
+            <!-- Duration Filters -->
+            <div class="filter-bar">
+              <div class="filter-chip active" onclick="filterSessions('all', this)">All (5–15 min)</div>
+              <div class="filter-chip" onclick="filterSessions(5, this)">5 Mins</div>
+              <div class="filter-chip" onclick="filterSessions(10, this)">10 Mins</div>
+              <div class="filter-chip" onclick="filterSessions(15, this)">15 Mins</div>
+              <div class="filter-chip" onclick="filterSessions('invalid', this)">Out of Range (&lt;5 / &gt;15)</div>
+            </div>
+
+            <div id="sessions-list"></div>
+          </div>
+
+          <!-- TAB 3: GUIDED PROGRAMS (US08) -->
+          <div id="tab-programs" class="tab-content" style="display: none;">
+            <h2>Guided Wellness Programs</h2>
+            <p class="subtitle">Goal-oriented multi-day structured routines.</p>
+            <div id="programs-list"></div>
+          </div>
+
+          <!-- TAB 4: PROGRESS TRACKING (US09) -->
+          <div id="tab-progress" class="tab-content" style="display: none;">
+            <h2>Practice Dashboard</h2>
+            <p class="subtitle">Track consistency and daily practice activity.</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px;">
+              <div class="card" style="text-align: center; padding: 12px 8px;">
+                <div style="font-size: 20px; font-weight: 700; color: var(--primary-sage);" id="stat-sessions">0</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Completed</div>
+              </div>
+              <div class="card" style="text-align: center; padding: 12px 8px;">
+                <div style="font-size: 20px; font-weight: 700; color: var(--primary-sage);" id="stat-minutes">0</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Minutes</div>
+              </div>
+              <div class="card" style="text-align: center; padding: 12px 8px;">
+                <div style="font-size: 20px; font-weight: 700; color: var(--primary-sage);" id="stat-streak">0</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Day Streak</div>
+              </div>
+            </div>
+
+            <!-- Streak Calendar -->
+            <div class="card">
+              <h3>Weekly Streak Calendar</h3>
+              <p style="font-size: 12px; margin-bottom: 8px;">Completing a session highlights today.</p>
+              <div class="calendar-grid" id="calendar-grid">
+                <!-- Day Nodes injected by JS -->
+              </div>
+            </div>
+
+            <!-- Testing Helpers for Criteria US09 -->
+            <div class="card" style="border: 1px dashed var(--border-color); background: transparent;">
+              <h3 style="font-size: 13px;">Testing & Acceptance Controls</h3>
+              <div style="display: flex; gap: 8px; margin-top: 10px;">
+                <button class="btn btn-sm btn-outline" style="flex:1;" onclick="resetProgressData()">Test Zero State (US09 AC2)</button>
+                <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="simulateTimezoneChange()">Simulate Timezone Shift</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: PROFILE & PRIVACY (US05 & US12) -->
+          <div id="tab-profile" class="tab-content" style="display: none;">
+            <h2>Profile & Settings</h2>
+            
+            <div class="card" style="display: flex; gap: 12px; align-items: center;">
+              <div style="width: 48px; height: 48px; background: var(--primary-sage); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;" id="profile-avatar">
+                U
+              </div>
+              <div>
+                <h3 id="profile-name">User Name</h3>
+                <p id="profile-contact" style="font-size: 12px;">user@example.com</p>
+                <span class="badge" style="margin-top: 4px;" id="profile-assessment-status">Assessment Completed</span>
+              </div>
+            </div>
+
+            <!-- Subscription Purchase Entry (US12) -->
+            <div class="card" style="background: #FFFBEB; border-color: #FCD34D;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <span class="badge badge-sample">Sample Data</span>
+                  <h3 style="margin-top: 4px;">Subscription Plans</h3>
+                  <p style="font-size: 12px;">Unlock full features & 1-on-1 live credits.</p>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-subscription')">View Plans</button>
+              </div>
+            </div>
+
+            <!-- Data Privacy Controls (US05) -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3>Health Data Privacy Controls</h3>
+                <button class="btn btn-sm btn-secondary" onclick="openModal('modal-privacy')">Manage Controls</button>
+              </div>
+              <p style="font-size: 12px;">Manage how your private assessment data is stored, processed, or shared with instructors.</p>
+            </div>
+
+            <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger); margin-top: 10px;" onclick="handleLogout()">Log Out</button>
+          </div>
+
+        </div>
+
+        <!-- Bottom Navigation Bar -->
+        <div class="bottom-nav">
+          <button class="nav-item active" onclick="switchTab('home')" id="nav-home">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            Home
+          </button>
+          <button class="nav-item" onclick="switchTab('sessions')" id="nav-sessions">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Sessions
+          </button>
+          <button class="nav-item" onclick="switchTab('programs')" id="nav-programs">
+            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Programs
+          </button>
+          <button class="nav-item" onclick="switchTab('progress')" id="nav-progress">
+            <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Progress
+          </button>
+          <button class="nav-item" onclick="switchTab('profile')" id="nav-profile">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODALS & OVERLAYS ================= -->
+
+  <!-- 1. OTP Verification Modal (US01) -->
+  <div id="modal-otp" class="modal-overlay">
+    <div class="modal-content">
+      <h2>Enter Verification OTP</h2>
+      <p style="font-size: 13px; margin-bottom: 16px;">We sent a 4-digit code to your contact. Enter <strong>1234</strong> to verify, <strong>0000</strong> for invalid test, or <strong>9999</strong> for expired test.</p>
+      
+      <div id="otp-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+      <div class="form-group">
+        <input type="text" id="otp-input" placeholder="4-digit code (e.g. 1234)" maxlength="4" style="text-align: center; font-size: 20px; letter-spacing: 8px;">
+      </div>
+
+      <button class="btn btn-primary" onclick="verifyOTP()">Verify Account</button>
+      <div style="text-align: center; margin-top: 12px;">
+        <button onclick="resendOTP()" style="background: none; border: none; color: var(--primary-sage); font-size: 12px; font-weight: 600; cursor: pointer;">Resend New Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Password Reset Modal (US02) -->
+  <div id="modal-forgot" class="modal-overlay">
+    <div class="modal-content">
+      <h2>Reset Your Password</h2>
+      <p style="font-size: 13px; margin-bottom: 16px;">Enter your email to receive a password reset link.</p>
+
+      <div id="forgot-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="forgot-email" placeholder="user@example.com" value="user@example.com">
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-forgot')">Cancel</button>
+        <button class="btn btn-primary" style="flex:1.5;" onclick="sendPasswordReset()">Send Reset</button>
+      </div>
+      <div style="margin-top: 10px; text-align: center;">
+        <button onclick="testExpiredToken()" style="background: none; border: none; color: var(--danger); font-size: 11px; cursor: pointer;">Simulate Expired Link Test (US02 AC3)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Session Player Modal (US06) -->
+  <div id="modal-player" class="modal-overlay">
+    <div class="modal-content" style="text-align: center;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span class="badge" id="player-duration-badge">10 Mins</span>
+        <button onclick="closePlayerModal()" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+      <h2 id="player-title">Session Title</h2>
+      <p id="player-desc" style="font-size: 13px; margin-bottom: 16px;">Guided posture and breathing instructions.</p>
+
+      <!-- Video / Interactive Placeholder -->
+      <div style="width: 100%; height: 160px; background: linear-gradient(135deg, #354E43, #4E9B97); border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div style="font-size: 12px; opacity: 0.9; margin-top: 8px;">Video Playing On-Demand</div>
+      </div>
+
+      <div class="timer-display" id="timer-text">10:00</div>
+
+      <div style="display: flex; gap: 10px;">
+        <button id="btn-timer-toggle" class="btn btn-primary" style="flex: 1;" onclick="toggleTimer()">Pause</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="fastForwardTimer()">10x Speed</button>
+        <button class="btn btn-outline" style="flex: 1;" onclick="completeActiveSession()">Complete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Speak to Yoga e-Guru (IVR/Voice) Modal (US11) -->
+  <div id="modal-eguru" class="modal-overlay">
+    <div class="modal-content" style="text-align: center;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span class="badge badge-sample">Interactive Simulation</span>
+        <button onclick="closeModal('modal-eguru')" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <h2>Speak to Yoga e-Guru</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Voice-based IVR assistance for instant daily yoga guidance.</p>
+
+      <div id="eguru-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+      <div style="width: 90px; height: 90px; background: var(--accent-light); border-radius: 50%; margin: 10px auto 16px; display: flex; align-items: center; justify-content: center; color: var(--accent-teal);">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </div>
+
+      <div id="eguru-status" style="font-size: 14px; font-weight: 600; color: var(--primary-dark); margin-bottom: 8px;">Connected to IVR Service</div>
+      <div id="eguru-script" class="card" style="font-size: 12px; background: #FFF; font-style: italic; text-align: left; height: 60px; overflow-y: auto;">
+        "Namaste! Take a deep breath. How can I assist your posture or stretch today?"
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
+        <button class="btn btn-primary" id="eguru-main-btn" onclick="triggerGuruVoice()">Trigger Voice Script</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-sm btn-outline" style="flex:1;" onclick="simulateGuruError()">Simulate Connection Fail</button>
+          <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="simulateGuruDrop()">Simulate Network Drop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 1-on-1 Instructor Booking Modal (US10) -->
+  <div id="modal-booking" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3>Book 1-on-1 Live Instructor</h3>
+        <button onclick="closeModal('modal-booking')" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <div id="booking-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+      <div class="form-group">
+        <label>Select Certified Instructor</label>
+        <select id="book-instructor">
+          <option value="Ananya Sharma">Ananya Sharma (Hatha & Posture Expert)</option>
+          <option value="David Chen">David Chen (Flexibility Specialist)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Select Available Time Slot</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" id="slot-grid">
+          <button class="btn btn-sm btn-secondary" onclick="selectSlot(this, '09:00 AM')">09:00 AM</button>
+          <button class="btn btn-sm btn-secondary" onclick="selectSlot(this, '10:00 AM (Occupied)')">10:00 AM (Occupied)</button>
+          <button class="btn btn-sm btn-secondary" onclick="selectSlot(this, '02:00 PM')">02:00 PM</button>
+          <button class="btn btn-sm btn-secondary" onclick="selectSlot(this, '05:30 PM')">05:30 PM</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="confirmBooking()">Confirm 1-on-1 Booking</button>
+    </div>
+  </div>
+
+  <!-- 6. Transparent Subscription Purchase Modal (US12) -->
+  <div id="modal-subscription" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h2>Subscription Plans</h2>
+        <button onclick="closeModal('modal-subscription')" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <div class="alert-banner alert-warning" style="font-size: 12px; margin-bottom: 12px;">
+        ⚠️ <strong>Sample Data Notice:</strong> Prices below are placeholders for testing billing transparency.
+      </div>
+
+      <div id="sub-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+      <!-- Plan Selection Cards -->
+      <div class="card" id="plan-monthly" style="border: 2px solid var(--primary-sage); cursor: pointer;" onclick="selectPlan('monthly')">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3>Monthly Wellness Pass</h3>
+            <p style="font-size: 12px;">Unlimited on-demand + 1 Live session/mo</p>
+          </div>
+          <div style="text-align: right;">
+            <span class="badge badge-sample">Price: sample</span>
+            <div style="font-weight: 700; color: var(--primary-dark); font-size: 16px; margin-top: 4px;">$9.99 / mo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="plan-annual" style="border: 1px solid var(--border-color); cursor: pointer;" onclick="selectPlan('annual')">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3>Annual Unlimited Pass</h3>
+            <p style="font-size: 12px;">Full guided routines + Priority booking</p>
+          </div>
+          <div style="text-align: right;">
+            <span class="badge badge-sample">Price: sample</span>
+            <div style="font-weight: 700; color: var(--primary-dark); font-size: 16px; margin-top: 4px;">$69.99 / yr</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Test Actions -->
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+        <button class="btn btn-primary" onclick="processPayment('valid')">Purchase Selected Plan</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-sm btn-outline" style="flex:1;" onclick="processPayment('declined')">Test Payment Error</button>
+          <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="processPayment('timeout')">Test Timeout Status</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Health Data Privacy Controls Modal (US05) -->
+  <div id="modal-privacy" class="modal-overlay">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3>Health Data & Privacy Controls</h3>
+        <button onclick="closeModal('modal-privacy')" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <div id="privacy-alert" class="alert-banner alert-error" style="display: none;"></div>
+
+      <p style="font-size: 12px; margin-bottom: 14px;">We believe in full transparency. Your personal health metrics are used strictly to provide relevant recommendations.</p>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 600;">Store Health Assessment</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Keep health notes and fitness level</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-store" checked onchange="handlePrivacyToggle('store', this)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 600;">AI Tailored Recommendations</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Allow system to filter content based on goals</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-recs" checked onchange="handlePrivacyToggle('recs', this)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 13px; font-weight: 600;">Share Data with Instructors</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Allow 1-on-1 instructors to view assessment</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-share" onchange="handlePrivacyToggle('share', this)">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 12px; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="toggle-sim-fail">
+          Simulate System Save Failure (US05 AC2 Test)
+        </label>
+      </div>
+
+      <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);" onclick="revokeAllHealthData()">Revoke Consent & Delete Health Data</button>
+    </div>
+  </div>
+
+
+  <!-- ================= JAVASCRIPT APPLICATION LOGIC ================= -->
+  <script>
+    // --- Application State ---
+    let state = {
+      user: {
+        name: 'Priya Sharma',
+        contact: 'user@example.com',
+        isLoggedIn: false
+      },
+      hasCompletedOnboarding: false,
+      hasCompletedAssessment: true,
+      assessment: {
+        fitnessLevel: 'Beginner',
+        primaryGoal: 'Flexibility',
+        notes: 'Desk posture stiffness',
+        preferredTime: 'Morning'
+      },
+      privacyControls: {
+        store: true,
+        recs: true,
+        share: false
+      },
+      streak: 3,
+      completedSessionsCount: 4,
+      totalMinutes: 45,
+      completedToday: false,
+      enrolledPrograms: ['prog-1'],
+      selectedSlot: null,
+      selectedPlan: 'monthly',
+      activeTimer: {
+        interval: null,
+        secondsLeft: 600,
+        totalSeconds: 600,
+        isRunning: false,
+        speedMultiplier: 1,
+        sessionTitle: ''
+      }
+    };
+
+    // --- Onboarding Slide Master ---
+    const onboardingSlides = [
+      {
+        title: "Short 5–15 Minute Sessions",
+        desc: "Designed specifically for busy professionals and students. Incorporate yoga effortlessly into your daily schedule.",
+        icon: `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`
+      },
+      {
+        title: "Personalized Wellness Guidance",
+        desc: "Private health assessments tailor every session and program recommendation strictly to your fitness level and goals.",
+        icon: `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
+      },
+      {
+        title: "Streaks & Certified Instructors",
+        desc: "Build consistency with habit tracking, book 1-on-1 live sessions, or consult the voice-based Yoga e-Guru anytime.",
+        icon: `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`
+      }
+    ];
+    let currentSlideIdx = 0;
+
+    // --- Static Yoga Sessions Data (Constraint: strictly 5-15 mins) ---
+    const yogaSessions = [
+      { id: 's1', title: 'Desk Worker Posture Reset', duration: 5, difficulty: 'Beginner', goal: 'Flexibility', desc: '5-minute rapid neck and shoulder stretch for office work.' },
+      { id: 's2', title: 'Morning Vitality Energy Flow', duration: 10, difficulty: 'Beginner', goal: 'Daily Routine', desc: '10-minute energizing sun salutations to wake up.' },
+      { id: 's3', title: 'Bedtime Deep Flexibility Stretch', duration: 15, difficulty: 'Beginner', goal: 'Flexibility', desc: '15-minute relaxing hamstrings and hip opening sequence.' },
+      { id: 's4', title: 'Quick Stress & Anxiety Release', duration: 5, difficulty: 'Beginner', goal: 'Mental Peace', desc: '5-minute guided breathwork and restorative posture.' },
+      { id: 's5', title: 'Core Strength & Weight Burn', duration: 15, difficulty: 'Intermediate', goal: 'Weight Loss', desc: '15-minute fast-paced vinyasa flow targeting core strength.' },
+      { id: 's6', title: 'Boundary Test Session (5 min)', duration: 5, difficulty: 'Beginner', goal: 'Flexibility', desc: 'Boundary session testing exact 5-minute length constraint.' },
+      { id: 's7', title: 'Boundary Test Session (15 min)', duration: 15, difficulty: 'Intermediate', goal: 'Mental Peace', desc: 'Boundary session testing exact 15-minute length constraint.' }
+    ];
+
+    // --- Guided Wellness Programs Data (US08) ---
+    const wellnessPrograms = [
+      { id: 'prog-1', title: '14-Day Flexibility & Posture', goal: 'Flexibility', days: 14, modulesCount: 14, desc: 'Master joint mobility and relieve desk tension step by step.' },
+      { id: 'prog-2', title: '21-Day Mental Peace Routine', goal: 'Mental Peace', days: 21, modulesCount: 21, desc: 'Daily breathwork and mindfulness for mental clarity.' },
+      { id: 'prog-3', title: '30-Day Weight Loss Kickstart', goal: 'Weight Loss', days: 30, modulesCount: 30, desc: 'Dynamic short flows engineered for calorie burn and tone.' },
+      { id: 'prog-empty', title: 'Advanced Power Vinyasa (Coming Soon)', goal: 'Weight Loss', days: 14, modulesCount: 0, desc: 'Empty program container to test incomplete content handling.' }
+    ];
+
+    // --- DOM Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCalendar();
+      updateProgressDisplay();
+    });
+
+    // --- Toast Handler ---
+    function showToast(msg, icon = 'ℹ️') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').innerText = msg;
+      document.getElementById('toast-icon').innerText = icon;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3500);
+    }
+
+    // --- Navigation & View Switching ---
+    function showScreen(screenId) {
+      document.querySelectorAll('.view-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function switchAuthMode(mode) {
+      const regForm = document.getElementById('form-register');
+      const loginForm = document.getElementById('form-login');
+      const regBtn = document.getElementById('tab-btn-register');
+      const loginBtn = document.getElementById('tab-btn-login');
+
+      if (mode === 'register') {
+        regForm.style.display = 'block';
+        loginForm.style.display = 'none';
+        regBtn.style.background = '#FFF';
+        loginBtn.style.background = 'transparent';
+      } else {
+        regForm.style.display = 'none';
+        loginForm.style.display = 'block';
+        loginBtn.style.background = '#FFF';
+        regBtn.style.background = 'transparent';
+      }
+      document.getElementById('auth-alert').style.display = 'none';
+    }
+
+    // --- Auth Logic (US01 & US02) ---
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const contact = document.getElementById('reg-contact').value.trim();
+
+      if (!name || !contact) return;
+
+      state.user.name = name;
+      state.user.contact = contact;
+      openModal('modal-otp');
+    }
+
+    function verifyOTP() {
+      const otp = document.getElementById('otp-input').value.trim();
+      const alertBox = document.getElementById('otp-alert');
+
+      if (otp === '0000') {
+        alertBox.innerText = "Invalid or incorrect OTP code. Access denied.";
+        alertBox.style.display = "block";
+        return;
+      }
+      if (otp === '9999') {
+        alertBox.innerText = "OTP has expired. Please request a new verification code.";
+        alertBox.style.display = "block";
+        return;
+      }
+      if (otp.length !== 4) {
+        alertBox.innerText = "Please enter a valid 4-digit code (Try 1234).";
+        alertBox.style.display = "block";
+        return;
+      }
+
+      // OTP Verified Success
+      closeModal('modal-otp');
+      state.user.isLoggedIn = true;
+      showToast("Account verified successfully!", "✅");
+      
+      // First-time user gets onboarding walkthrough
+      showScreen('view-onboarding');
+    }
+
+    function resendOTP() {
+      document.getElementById('otp-alert').style.display = 'none';
+      showToast("New OTP sent: Try entering 1234", "📲");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      const alertBox = document.getElementById('auth-alert');
+
+      if (pass !== 'password123') {
+        alertBox.innerText = "Invalid credentials. (Hint: Password is password123)";
+        alertBox.style.display = "block";
+        return;
+      }
+
+      state.user.isLoggedIn = true;
+      state.user.contact = id;
+      alertBox.style.display = "none";
+      
+      // Check if assessment completed previously
+      if (!state.hasCompletedAssessment) {
+        showScreen('view-assessment');
+      } else {
+        launchMainApp();
+      }
+    }
+
+    function openForgotPasswordModal() {
+      document.getElementById('forgot-alert').style.display = 'none';
+      openModal('modal-forgot');
+    }
+
+    function sendPasswordReset() {
+      const email = document.getElementById('forgot-email').value.trim();
+      if (!email) return;
+      closeModal('modal-forgot');
+      showToast("Password reset link sent to " + email + ". Valid for 15 mins.", "📧");
+    }
+
+    function testExpiredToken() {
+      const alertBox = document.getElementById('forgot-alert');
+      alertBox.innerText = "Password reset token has expired. Please initiate a new request.";
+      alertBox.style.display = "block";
+    }
+
+    // --- Onboarding Flow (US03) ---
+    function nextOnboardingSlide() {
+      currentSlideIdx++;
+      if (currentSlideIdx >= onboardingSlides.length) {
+        finishOnboarding();
+        return;
+      }
+
+      const slide = onboardingSlides[currentSlideIdx];
+      document.getElementById('ob-icon').innerHTML = slide.icon;
+      document.getElementById('ob-title').innerText = slide.title;
+      document.getElementById('ob-desc').innerText = slide.desc;
+
+      // Update dots
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`dot-${i}`).classList.toggle('active', i === currentSlideIdx);
+      }
+
+      if (currentSlideIdx === onboardingSlides.length - 1) {
+        document.getElementById('ob-next-btn').innerText = "Start Health Assessment";
+      }
+    }
+
+    function finishOnboarding() {
+      state.hasCompletedOnboarding = true;
+      showScreen('view-assessment');
+    }
+
+    // --- Private Health Assessment (US04) ---
+    function updateCharCount(textarea) {
+      const count = textarea.value.length;
+      document.getElementById('char-count').innerText = `${count}/200`;
+    }
+
+    function handleAssessmentSubmit(e) {
+      e.preventDefault();
+      const level = document.getElementById('assess-level').value;
+      const goal = document.getElementById('assess-goal').value;
+      const notes = document.getElementById('assess-notes').value.trim();
+      const time = document.getElementById('assess-time').value;
+
+      const errBox = document.getElementById('assessment-error');
+
+      if (!level || !goal) {
+        errBox.innerText = "Please complete mandatory required fields (*).";
+        errBox.style.display = "block";
+        return;
+      }
+
+      state.assessment = { fitnessLevel: level, primaryGoal: goal, notes: notes, preferredTime: time };
+      state.hasCompletedAssessment = true;
+      errBox.style.display = "none";
+      showToast("Health assessment saved privately!", "🔒");
+      launchMainApp();
+    }
+
+    function skipOptionalAssessment() {
+      const level = document.getElementById('assess-level').value || 'Beginner';
+      const goal = document.getElementById('assess-goal').value || 'Flexibility';
+      
+      state.assessment = { fitnessLevel: level, primaryGoal: goal, notes: '', preferredTime: 'Morning' };
+      state.hasCompletedAssessment = true;
+      showToast("Optional fields skipped. Assessment saved.", "👍");
+      launchMainApp();
+    }
+
+    // --- Main App Initialization & Navigation ---
+    function launchMainApp() {
+      showScreen('view-main');
+      document.getElementById('header-user-name').innerText = state.user.name;
+      document.getElementById('profile-name').innerText = state.user.name;
+      document.getElementById('profile-contact').innerText = state.user.contact;
+      document.getElementById('profile-avatar').innerText = state.user.name.charAt(0);
+
+      renderRecommendations();
+      renderSessionsList('all');
+      renderProgramsList();
+      updateProgressDisplay();
+    }
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-content').forEach(tc => tc.style.display = 'none');
+      document.querySelectorAll('.nav-item').forEach(ni => ni.classList.remove('active'));
+
+      document.getElementById(`tab-${tabKey}`).style.display = 'block';
+      document.getElementById(`nav-${tabKey}`).classList.add('active');
+    }
+
+    // --- Tailored Recommendations Engine (US07) ---
+    function renderRecommendations() {
+      const container = document.getElementById('rec-banner-container');
+      
+      if (!state.hasCompletedAssessment || !state.privacyControls.recs) {
+        container.innerHTML = `
+          <div class="card alert-warning" style="margin-bottom: 16px;">
+            <h3>⚠️ Recommendations Locked</h3>
+            <p style="font-size: 12px; margin-top: 4px;">Complete your health assessment or enable AI recommendations to view content tailored to your fitness level.</p>
+            <button class="btn btn-sm btn-primary" style="margin-top: 10px;" onclick="showScreen('view-assessment')">Take Assessment</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Conflict Resolution: Primary goal is strictly prioritized
+      const matchedSession = yogaSessions.find(s => s.goal === state.assessment.primaryGoal) || yogaSessions[0];
+
+      container.innerHTML = `
+        <div class="card" style="border: 2px solid var(--accent-teal);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+            <span class="badge">Tailored Recommendation</span>
+            <span class="badge badge-tag">Goal: ${state.assessment.primaryGoal}</span>
+          </div>
+          <h3>${matchedSession.title}</h3>
+          <p style="font-size: 12px; margin-top: 4px;">Matched to your <strong>${state.assessment.fitnessLevel}</strong> level and <strong>${state.assessment.primaryGoal}</strong> priority goal.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+            <span style="font-size: 12px; font-weight: 600; color: var(--primary-dark);">⏱️ ${matchedSession.duration} Mins</span>
+            <button class="btn btn-sm btn-primary" onclick="startSession('${matchedSession.id}')">Start Practice</button>
+          </div>
+        </div>
+      `;
+
+      // Quick list on home
+      const quickContainer = document.getElementById('home-quick-sessions');
+      quickContainer.innerHTML = yogaSessions.slice(0, 3).map(s => `
+        <div class="session-item">
+          <div>
+            <div style="font-weight: 600; font-size: 13px;">${s.title}</div>
+            <div style="font-size: 11px; color: var(--text-muted);">${s.duration} Mins • ${s.difficulty}</div>
+          </div>
+          <button class="btn btn-sm btn-secondary" onclick="startSession('${s.id}')">Start</button>
+        </div>
+      `).join('');
+    }
+
+    // --- On-Demand Sessions List & Filtering (US06) ---
+    function renderSessionsList(filter) {
+      const container = document.getElementById('sessions-list');
+      
+      let filtered = yogaSessions;
+      if (filter === 'invalid') {
+        // Demonstrate filtering excluding <5 or >15 mins
+        container.innerHTML = `
+          <div class="alert-banner alert-warning">
+            🚫 <strong>Constraint Filter Active:</strong> PRD business rules strictly prohibit yoga sessions shorter than 5 minutes or longer than 15 minutes. Out-of-range sessions are automatically excluded.
+          </div>
+        `;
+        return;
+      } else if (filter !== 'all') {
+        filtered = yogaSessions.filter(s => s.duration === filter);
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+            <h3>${s.title}</h3>
+            <span class="badge">${s.duration} Mins</span>
+          </div>
+          <p style="font-size: 12px; margin-bottom: 12px;">${s.desc}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Tag: ${s.goal}</span>
+            <button class="btn btn-sm btn-primary" onclick="startSession('${s.id}')">Practice Now</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterSessions(duration, el) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderSessionsList(duration);
+    }
+
+    // --- Player & Working Countdown Timer ---
+    function startSession(id) {
+      const session = yogaSessions.find(s => s.id === id);
+      if (!session) return;
+
+      state.activeTimer.sessionTitle = session.title;
+      state.activeTimer.totalSeconds = session.duration * 60;
+      state.activeTimer.secondsLeft = session.duration * 60;
+      state.activeTimer.speedMultiplier = 1;
+      state.activeTimer.isRunning = true;
+
+      document.getElementById('player-title').innerText = session.title;
+      document.getElementById('player-desc').innerText = session.desc;
+      document.getElementById('player-duration-badge').innerText = `${session.duration} Mins`;
+
+      updateTimerUI();
+      openModal('modal-player');
+
+      if (state.activeTimer.interval) clearInterval(state.activeTimer.interval);
+      state.activeTimer.interval = setInterval(tickTimer, 1000);
+    }
+
+    function tickTimer() {
+      if (!state.activeTimer.isRunning) return;
+
+      state.activeTimer.secondsLeft -= state.activeTimer.speedMultiplier;
+      if (state.activeTimer.secondsLeft <= 0) {
+        state.activeTimer.secondsLeft = 0;
+        updateTimerUI();
+        clearInterval(state.activeTimer.interval);
+        completeActiveSession();
+      } else {
+        updateTimerUI();
+      }
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(state.activeTimer.secondsLeft / 60);
+      const secs = state.activeTimer.secondsLeft % 60;
+      document.getElementById('timer-text').innerText = 
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function toggleTimer() {
+      state.activeTimer.isRunning = !state.activeTimer.isRunning;
+      document.getElementById('btn-timer-toggle').innerText = state.activeTimer.isRunning ? 'Pause' : 'Resume';
+    }
+
+    function fastForwardTimer() {
+      state.activeTimer.speedMultiplier = state.activeTimer.speedMultiplier === 1 ? 10 : 1;
+      showToast(`Timer speed set to ${state.activeTimer.speedMultiplier}x`, '⚡');
+    }
+
+    function closePlayerModal() {
+      if (state.activeTimer.interval) clearInterval(state.activeTimer.interval);
+      closeModal('modal-player');
+    }
+
+    function completeActiveSession() {
+      closePlayerModal();
+      
+      // Update Stats
+      if (!state.completedToday) {
+        state.streak += 1;
+        state.completedToday = true;
+      }
+      state.completedSessionsCount += 1;
+      state.totalMinutes += Math.round(state.activeTimer.totalSeconds / 60);
+
+      updateProgressDisplay();
+      renderCalendar();
+      showToast(`Session Completed! Daily streak updated to ${state.streak} days! 🔥`, '🎉');
+    }
+
+    // --- Guided Wellness Programs (US08) ---
+    function renderProgramsList() {
+      const container = document.getElementById('programs-list');
+      container.innerHTML = wellnessPrograms.map(p => {
+        const isEnrolled = state.enrolledPrograms.includes(p.id);
+        return `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <h3>${p.title}</h3>
+              <span class="badge badge-tag">${p.days} Days</span>
+            </div>
+            <p style="font-size: 12px; margin: 8px 0 12px;">${p.desc}</p>
+            
+            ${isEnrolled ? `
+              <div style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+                  <span>Enrolled • Progress</span>
+                  <span>40%</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: #EAE6DF; border-radius: 3px; overflow: hidden;">
+                  <div style="width: 40%; height: 100%; background: var(--primary-sage);"></div>
+                </div>
+              </div>
+            ` : ''}
+
+            <button class="btn btn-sm ${isEnrolled ? 'btn-secondary' : 'btn-primary'}" style="width: 100%;" onclick="enrollProgram('${p.id}')">
+              ${isEnrolled ? 'Already Enrolled' : 'Enroll in Guided Routine'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enrollProgram(progId) {
+      const prog = wellnessPrograms.find(p => p.id === progId);
+      
+      // US08 AC3 - Empty program check
+      if (prog.modulesCount === 0) {
+        showToast("Notice: This wellness program currently has no active content modules available.", "⚠️");
+        return;
+      }
+
+      // US08 AC2 - Duplicate enrollment check
+      if (state.enrolledPrograms.includes(progId)) {
+        showToast("You are already enrolled in this guided program.", "ℹ️");
+        return;
+      }
+
+      state.enrolledPrograms.push(progId);
+      renderProgramsList();
+      showToast(`Successfully enrolled in ${prog.title}!`, "🌱");
+    }
+
+    // --- Consistency Tracking & Streaks (US09) ---
+    function updateProgressDisplay() {
+      document.getElementById('stat-sessions').innerText = state.completedSessionsCount;
+      document.getElementById('stat-minutes').innerText = state.totalMinutes;
+      document.getElementById('stat-streak').innerText = state.streak;
+      document.getElementById('home-streak-count').innerText = `${state.streak} Days 🔥`;
+    }
+
+    function renderCalendar() {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = days.map((d, idx) => {
+        // Highlight active streak days
+        const isCompleted = idx < (state.streak % 7) || (idx === 3 && state.completedToday);
+        return `
+          <div class="day-node ${isCompleted ? 'completed' : ''}">
+            <div>${d}</div>
+            <div style="margin-top: 2px;">${isCompleted ? '✓' : '•'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetProgressData() {
+      // Test empty state criterion US09 AC2
+      state.streak = 0;
+      state.completedSessionsCount = 0;
+      state.totalMinutes = 0;
+      state.completedToday = false;
+      updateProgressDisplay();
+      renderCalendar();
+      showToast("Metrics reset to zero to test default empty states (US09 AC2).", "🔄");
+    }
+
+    function simulateTimezoneChange() {
+      showToast("Timezone change detected. Streak preserved across regional shift!", "🌍");
+    }
+
+    // --- 1-on-1 Instructor Booking (US10) ---
+    function selectSlot(btn, slotTime) {
+      const alertBox = document.getElementById('booking-alert');
+      
+      if (slotTime.includes('Occupied')) {
+        alertBox.innerText = "Slot 10:00 AM is already booked by another user. Please choose another available slot.";
+        alertBox.style.display = 'block';
+        state.selectedSlot = null;
+        return;
+      }
+
+      alertBox.style.display = 'none';
+      document.querySelectorAll('#slot-grid .btn').forEach(b => b.classList.replace('btn-primary', 'btn-secondary'));
+      btn.classList.replace('btn-secondary', 'btn-primary');
+      state.selectedSlot = slotTime;
+    }
+
+    function confirmBooking() {
+      const alertBox = document.getElementById('booking-alert');
+      if (!state.selectedSlot) {
+        alertBox.innerText = "Please select an available open slot.";
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      const inst = document.getElementById('book-instructor').value;
+      closeModal('modal-booking');
+      showToast(`1-on-1 Session booked with ${inst} at ${state.selectedSlot}!`, "📅");
+    }
+
+    // --- Speak to Yoga e-Guru (IVR/Voice) (US11) ---
+    function triggerGuruVoice() {
+      document.getElementById('eguru-alert').style.display = 'none';
+      document.getElementById('eguru-status').innerText = 'Connected to IVR Voice Assistant';
+      const scripts = [
+        `"Focus on a 4-second inhalation, hold for 4, and gently exhale for 6."`,
+        `"For desk tension, roll your shoulders backward slowly three times now."`,
+        `"Keep your spine aligned. Feel free to ask about pose adjustments."`
+      ];
+      const randomScript = scripts[Math.floor(Math.random() * scripts.length)];
+      document.getElementById('eguru-script').innerText = randomScript;
+      showToast("e-Guru Voice Stream Active", "🎙️");
+    }
+
+    function simulateGuruError() {
+      const alert = document.getElementById('eguru-alert');
+      alert.innerText = "Voice/IVR service is currently unavailable. Please try again or use text guidance.";
+      alert.style.display = 'block';
+      document.getElementById('eguru-status').innerText = 'Connection Unavailable';
+    }
+
+    function simulateGuruDrop() {
+      const alert = document.getElementById('eguru-alert');
+      alert.innerText = "Audio connection lost due to network disruption. Tap Reconnect below.";
+      alert.style.display = 'block';
+      document.getElementById('eguru-status').innerText = 'Call Disconnected';
+      document.getElementById('eguru-main-btn').innerText = 'Reconnect to e-Guru';
+    }
+
+    // --- Subscription Purchase (US12) ---
+    function selectPlan(planKey) {
+      state.selectedPlan = planKey;
+      document.getElementById('plan-monthly').style.borderColor = planKey === 'monthly' ? 'var(--primary-sage)' : 'var(--border-color)';
+      document.getElementById('plan-annual').style.borderColor = planKey === 'annual' ? 'var(--primary-sage)' : 'var(--border-color)';
+    }
+
+    function processPayment(mode) {
+      const alertBox = document.getElementById('sub-alert');
+      
+      if (mode === 'declined') {
+        alertBox.innerText = "Transaction Failed: Payment card was declined. No subscription was activated.";
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      if (mode === 'timeout') {
+        alertBox.innerText = "Transaction Pending: Payment gateway timed out. Verifying with bank to prevent duplicate charges.";
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      alertBox.style.display = 'none';
+      closeModal('modal-subscription');
+      showToast(`Subscription activated successfully! Enjoy full access.`, "💳");
+    }
+
+    // --- Health Data Privacy & Controls (US05) ---
+    function handlePrivacyToggle(key, input) {
+      const simFail = document.getElementById('toggle-sim-fail').checked;
+      const alertBox = document.getElementById('privacy-alert');
+
+      if (simFail) {
+        alertBox.innerText = "System Failure: Unable to save privacy preference change. Setting reverted.";
+        alertBox.style.display = 'block';
+        input.checked = !input.checked; // Revert switch
+        return;
+      }
+
+      alertBox.style.display = 'none';
+      state.privacyControls[key] = input.checked;
+      showToast("Privacy setting updated immediately.", "🔒");
+      renderRecommendations();
+    }
+
+    function revokeAllHealthData() {
+      state.assessment = { fitnessLevel: 'Beginner', primaryGoal: 'Daily Routine', notes: '', preferredTime: '' };
+      state.hasCompletedAssessment = false;
+      state.privacyControls.store = false;
+      state.privacyControls.recs = false;
+
+      closeModal('modal-privacy');
+      document.getElementById('profile-assessment-status').innerText = "Data Revoked";
+      document.getElementById('profile-assessment-status').style.background = "#FEE2E2";
+      document.getElementById('profile-assessment-status').style.color = "#991B1B";
+      
+      renderRecommendations();
+      showToast("Consent revoked. All private health data deleted.", "🗑️");
+    }
+
+    function handleLogout() {
+      state.user.isLoggedIn = false;
+      showScreen('view-auth');
+      showToast("Logged out safely.", "👋");
+    }
+
+    // --- Modal Helpers ---
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+  </script>
+</body>
+</html>

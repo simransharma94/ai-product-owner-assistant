@@ -1,0 +1,9 @@
+langchain
+langchain-core
+langchain-google-genai
+langgraph
+streamlit
+python-dotenv
+python-docx
+markdown
+xhtml2pdf
