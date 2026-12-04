@@ -14,9 +14,19 @@ class ProductState(TypedDict, total=False):
     feedback: str
     backlog: str
     prd: str
+    prd_feedback: str
+    prd_template: str
     prototype: str
+    prototype_parts: str
     prototype_review: str
     prototype_feedback: str
+    product_name: str
+    product_type: str
+    domain_notes: str
+    theme: str
+    author: str
+    version: str
+    platform: str
 
 # Phase 1: Agent 1 -> Agent 2
 _g1 = StateGraph(ProductState)

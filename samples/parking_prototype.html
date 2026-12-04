@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parking Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --card-bg: #FFFFFF; --danger: #D9534F; --warning: #F39C12; --success: #27AE60; --radius: 16px; --radius-sm: 10px; --shadow: 0 4px 20px rgba(0,0,0,0.08); --font: 'Inter', sans-serif; --bg-sand: #F7F4EE; --primary-sage: #4A6B5D; --primary-dark: #354E43; --accent-teal: #4E9B97; --accent-light: #E8F2EF; --text-dark: #1E2923; --text-muted: #6B7C73; --border-color: #E2DDD5; --page-bg: #2C3E35; --frame: #1A2620; --chip: #EAE6DF; }
+
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--page-bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-dark);
+      padding: 20px 0;
+    }
+
+    /* Mobile Outer Frame (Desktop view wrapper) */
+    .phone-container {
+      width: 100%;
+      max-width: 400px;
+      height: 840px;
+      background: var(--bg-sand);
+      border-radius: 40px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border: 8px solid var(--frame);
+    }
+
+    /* Phone Notch Header */
+    .notch-bar {
+      height: 28px;
+      background: var(--bg-sand);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dark);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .notch {
+      width: 120px;
+      height: 16px;
+      background: var(--frame);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      margin: 0 auto;
+    }
+
+    /* Screen Wrapper */
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Hide Scrollbar */
+    .screen-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Utility Screens */
+    .view-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100%;
+      padding: 20px;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .view-screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Headings & Typography */
+    h1 { font-size: 24px; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+    h2 { font-size: 18px; font-weight: 600; color: var(--text-dark); margin-bottom: 12px; }
+    h3 { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+    p { font-size: 14px; color: var(--text-muted); line-height: 1.4; }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* UI Components */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 221, 213, 0.6);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-sage);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: var(--accent-light);
+      color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary-sage);
+      color: var(--primary-sage);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      font-size: 14px;
+      background: #FFF;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary-sage);
+    }
+
+    .form-group textarea {
+      resize: none;
+      height: 70px;
+    }
+
+    .form-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent-teal);
+    }
+
+    .badge-sample {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-tag {
+      background: #E5E7EB;
+      color: #374151;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      height: 65px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 20%;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--primary-sage);
+    }
+
+    .nav-item.active svg {
+      stroke: var(--primary-sage);
+    }
+
+    /* Banner / Alerts */
+    .alert-banner {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    .alert-error { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .alert-success { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+    .alert-warning { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+
+    /* Modals */
+    .modal-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+      flex-direction: column;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-sand);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 24px 20px;
+      max-height: 90%;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Onboarding Carousel */
+    .slide-container {
+      text-align: center;
+      padding: 30px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .slide-illustration {
+      width: 140px;
+      height: 140px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      color: var(--primary-sage);
+    }
+
+    .dots-indicator {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border-color);
+      transition: all 0.3s;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--primary-sage);
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--chip);
+      color: var(--text-dark);
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .filter-chip.active {
+      background: var(--primary-sage);
+      color: #FFF;
+    }
+
+    /* Session List Item */
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #FFF;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Streaks Calendar */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .day-node {
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: var(--chip);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .day-node.completed {
+      background: var(--primary-sage);
+      color: #FFF;
+    }
+
+    /* Player Timer */
+    .timer-display {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-align: center;
+      margin: 20px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    #toast {
+      position: absolute;
+      top: 40px;
+      left: 20px;
+      right: 20px;
+      background: #1E2923;
+      color: #FFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      animation: fadeIn 0.3s;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #CCC;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-sage);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+</style></head><body>
+<div class="phone-container">
+<div class="notch-bar"><span>9:41</span><div class="notch"></div><span>100%</span></div>
+<div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<div class="screen-content">
+<!-- LOGIN & REGISTER VIEW -->
+<div id="view-login" class="view-screen active">
+  <div style="padding: 24px 20px; text-align: center;">
+    <div style="margin-bottom: 20px;">
+      <span class="badge badge-sample">Sample App</span>
+    </div>
+    <h1 style="margin-bottom: 6px;">Parking Booking</h1>
+    <p class="subtitle" style="margin-bottom: 24px;">Find and reserve car & bike parking slots in real time</p>
+
+    <!-- Auth Segment Toggle -->
+    <div class="filter-bar" style="margin-bottom: 20px; justify-content: center;">
+      <button id="auth-tab-login" class="filter-chip active" onclick="toggleAuthMode('login')">Sign In</button>
+      <button id="auth-tab-register" class="filter-chip" onclick="toggleAuthMode('register')">Register Account</button>
+    </div>
+
+    <!-- Error Alert Banner -->
+    <div id="auth-error-banner" class="alert-banner alert-error" style="display: none; margin-bottom: 16px;">
+      <span id="auth-error-msg">Invalid email or password provided.</span>
+    </div>
+
+    <!-- Login Form -->
+    <form id="form-login" onsubmit="handleLogin(event)">
+      <div class="form-group" style="text-align: left;">
+        <label>Mobile Number or Email</label>
+        <input type="text" id="login-identifier" placeholder="e.g. driver@parking.com" required />
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" required />
+      </div>
+      <div style="text-align: right; margin-top: -8px; margin-bottom: 20px;">
+        <button type="button" class="btn-outline btn-sm" style="border:none; background:none; text-decoration:underline;" onclick="openModal('modal-otp')">Forgot Password / OTP Recovery</button>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="form-register" style="display: none;" onsubmit="handleRegister(event)">
+      <div class="form-group" style="text-align: left;">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="John Doe" required />
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label>Mobile Number or Email</label>
+        <input type="text" id="reg-identifier" placeholder="e.g. user@parking.com" required />
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Create a password" required />
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label>Primary Vehicle Type</label>
+        <select id="reg-vehicle">
+          <option value="Car">Car (4-Wheeler)</option>
+          <option value="Bike">Bike (2-Wheeler)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+    </form>
+
+    <div class="card" style="margin-top: 24px; text-align: left; padding: 12px 16px;">
+      <span class="badge badge-sample" style="margin-bottom: 4px;">Sample Logins</span>
+      <p style="margin: 0; font-size: 13px;"><strong>Driver:</strong> user@parking.com / pass123</p>
+      <p style="margin: 4px 0 0 0; font-size: 13px;"><strong>Operator:</strong> operator@parking.com / pass123</p>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING VIEW -->
+<div id="view-onboarding" class="view-screen">
+  <div style="padding: 24px 20px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 100%;">
+    <div>
+      <div style="text-align: right; margin-bottom: 12px;">
+        <button class="btn btn-outline btn-sm" onclick="finishOnboarding()">Skip</button>
+      </div>
+      
+      <!-- Slide Content -->
+      <div id="slide-1" class="slide-container">
+        <div class="slide-illustration" style="padding: 24px 0;">
+          <h2 style="font-size: 48px; margin: 0;">🚗 🏍️</h2>
+        </div>
+        <h2>Real-Time Availability</h2>
+        <p class="subtitle">Check live open parking spaces at malls, complexes, and hospitals before leaving home.</p>
+      </div>
+
+      <div id="slide-2" class="slide-container" style="display: none;">
+        <div class="slide-illustration" style="padding: 24px 0;">
+          <h2 style="font-size: 48px; margin: 0;">📅 ✅</h2>
+        </div>
+        <h2>Advance Slot Reservations</h2>
+        <p class="subtitle">Book car or bike slots for future dates and times to ensure zero arrival delay.</p>
+      </div>
+
+      <div id="slide-3" class="slide-container" style="display: none;">
+        <div class="slide-illustration" style="padding: 24px 0;">
+          <h2 style="font-size: 48px; margin: 0;">🔄 📊</h2>
+        </div>
+        <h2>Online & Offline Sync</h2>
+        <p class="subtitle">Operator tools continuously update slot inventory dynamically across digital and walk-in entry points.</p>
+      </div>
+
+      <!-- Dots indicator -->
+      <div class="dots-indicator" style="margin-top: 24px; display: flex; justify-content: center; gap: 8px;">
+        <span id="dot-0" class="dot active" style="width:10px; height:10px; border-radius:50%;"></span>
+        <span id="dot-1" class="dot" style="width:10px; height:10px; border-radius:50%;"></span>
+        <span id="dot-2" class="dot" style="width:10px; height:10px; border-radius:50%;"></span>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <button id="btn-onboarding-next" class="btn btn-primary" style="width: 100%;" onclick="nextOnboardingSlide()">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP SHELL VIEW -->
+<div id="view-main" class="view-screen" style="padding:0;">
+  <!-- TAB SEARCH & DISCOVERY -->
+  <div id="tab-search" class="tab-content" style="display:block;">
+    <div style="padding: 16px 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h2 style="margin: 0;">Find Parking</h2>
+          <p class="subtitle" style="margin: 2px 0 0 0;">Live inventory across commercial locations</p>
+        </div>
+        <span class="badge badge-sample">Sample Data</span>
+      </div>
+
+      <!-- Search Input -->
+      <div class="form-group" style="margin-bottom: 12px;">
+        <input type="text" id="search-input" placeholder="Search destination, mall, or area..." oninput="handleSearch()" />
+      </div>
+
+      <!-- Category Filter Bar -->
+      <div class="filter-bar" style="margin-bottom: 16px; overflow-x: auto;">
+        <button class="filter-chip active" onclick="filterCategory('All', this)">All Places</button>
+        <button class="filter-chip" onclick="filterCategory('Shopping Mall', this)">Shopping Malls</button>
+        <button class="filter-chip" onclick="filterCategory('Hospital', this)">Hospitals</button>
+        <button class="filter-chip" onclick="filterCategory('Commercial Complex', this)">Complexes</button>
+      </div>
+
+      <!-- Real-Time Sync Indicator Banner -->
+      <div class="alert-banner alert-success" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span>🟢 Live slot counts synced</span>
+        <button class="btn btn-outline btn-sm" onclick="triggerLiveSync()">Refresh</button>
+      </div>
+
+      <!-- Parking Areas List -->
+      <div id="facility-list" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Dynamic Facility Cards populated by JS -->
+      </div>
+
+      <!-- Empty State Search -->
+      <div id="search-empty-state" class="card" style="display: none; text-align: center; padding: 24px 16px;">
+        <h3>No Parking Areas Found</h3>
+        <p class="subtitle">No locations match your search query. Try another destination or area name.</p>
+        <button class="btn btn-secondary btn-sm" onclick="resetSearch()">Clear Search</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BOOKINGS -->
+  <div id="tab-book" class="tab-content" style="display:none;">
+    <div style="padding: 16px 20px;">
+      <h2 style="margin-bottom: 4px;">My Bookings</h2>
+      <p class="subtitle" style="margin-bottom: 16px;">Manage your advance reservations and history</p>
+
+      <!-- Booking Segment Pills -->
+      <div class="filter-bar" style="margin-bottom: 16px;">
+        <button id="book-tab-upcoming" class="filter-chip active" onclick="switchBookingTab('upcoming')">Upcoming</button>
+        <button id="book-tab-past" class="filter-chip" onclick="switchBookingTab('past')">Past History</button>
+      </div>
+
+      <!-- Bookings List Container -->
+      <div id="bookings-list" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Dynamic Booking Cards -->
+      </div>
+
+      <!-- Empty State Bookings -->
+      <div id="bookings-empty-state" class="card" style="display: none; text-align: center; padding: 28px 16px;">
+        <h3>No Reservations Found</h3>
+        <p class="subtitle">You have no active or historical parking bookings.</p>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('search')">Find Parking Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB OPERATOR DASHBOARD -->
+  <div id="tab-operator" class="tab-content" style="display:none;">
+    <div style="padding: 16px 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h2 style="margin: 0;">Operator Portal</h2>
+          <p class="subtitle" style="margin: 2px 0 0 0;">Capacity & Walk-in Management</p>
+        </div>
+        <span class="badge badge-tag">Facility Manager</span>
+      </div>
+
+      <!-- Facility Selection Card -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="form-group" style="margin: 0;">
+          <label>Selected Facility</label>
+          <select id="operator-facility-select" onchange="loadOperatorFacilityData()">
+            <!-- Dynamic Options -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Daily Status Dashboard Card -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0;">Daily Occupancy Dashboard</h3>
+          <span class="badge badge-sample">Live Stats</span>
+        </div>
+        
+        <!-- Cars Stats -->
+        <div style="margin-bottom: 12px; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.03);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <strong>🚗 Car Slots</strong>
+            <span id="op-car-status-badge" class="badge">--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span>Total Capacity: <strong id="op-car-total">0</strong></span>
+            <span>Booked: <strong id="op-car-booked">0</strong></span>
+            <span>Available: <strong id="op-car-avail" style="color:var(--color-primary, #007bff);">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Bikes Stats -->
+        <div style="padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.03);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <strong>🏍️ Bike Slots</strong>
+            <span id="op-bike-status-badge" class="badge">--</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span>Total Capacity: <strong id="op-bike-total">0</strong></span>
+            <span>Booked: <strong id="op-bike-booked">0</strong></span>
+            <span>Available: <strong id="op-bike-avail" style="color:var(--color-primary, #007bff);">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="openModal('modal-offline-booking')">+ Log Walk-in Entry</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="openEditFacilityModal()">⚙️ Update Setup</button>
+      </div>
+
+      <!-- Recent Counter Log -->
+      <h3>Recent Walk-in Log</h3>
+      <div id="operator-log-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+        <!-- Dynamic Log Session Items -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB USER PROFILE & PRIVACY -->
+  <div id="tab-user" class="tab-content" style="display:none;">
+    <div style="padding: 16px 20px;">
+      <h2 style="margin-bottom: 4px;">User Account</h2>
+      <p class="subtitle" style="margin-bottom: 16px;">Profile & Privacy Preferences</p>
+
+      <!-- Account Info Card -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; font-size:20px;">👤</div>
+          <div>
+            <h3 id="user-display-name" style="margin:0;">User Account</h3>
+            <p id="user-display-email" class="subtitle" style="margin:2px 0 0 0;">user@parking.com</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy & Trust Controls (US13) -->
+      <div class="card" style="margin-bottom: 16px;">
+        <h3 style="margin-bottom: 6px;">Privacy Controls & Data Usage</h3>
+        <p class="subtitle" style="margin-bottom: 16px;">Control how your personal location and reservation data are handled.</p>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <strong>Location Services</strong>
+            <p class="form-note" style="margin:2px 0 0 0;">Used to calculate nearby alternative parking when lots are full.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="privacy-location" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <strong>Personal Booking Analytics</strong>
+            <p class="form-note" style="margin:2px 0 0 0;">Allow anonymous usage data to improve parking recommendations.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="privacy-analytics" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div>
+            <strong>SMS & Email Confirmations</strong>
+            <p class="form-note" style="margin:2px 0 0 0;">Receive digital confirmation codes and recovery OTPs.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="privacy-notifications" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button class="btn btn-primary btn-sm" style="width:100%;" onclick="savePrivacySettings()">Save Privacy Settings</button>
+      </div>
+
+      <!-- Logout Button -->
+      <button class="btn btn-outline" style="width:100%;" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- FACILITY DETAIL & BOOKING SCREEN -->
+<div id="view-facility-detail" class="view-screen">
+  <div style="padding: 16px 20px;">
+    <!-- Top Bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <button class="btn btn-outline btn-sm" onclick="showScreen('view-main'); showNav(true);">← Back</button>
+      <span id="detail-place-type-badge" class="badge badge-tag">Mall</span>
+    </div>
+
+    <!-- Title & Location -->
+    <h1 id="detail-name" style="margin-bottom: 4px;">Facility Name</h1>
+    <p id="detail-location" class="subtitle" style="margin-bottom: 16px;">Location Address</p>
+
+    <!-- Live Slot Counter Cards -->
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:16px;">
+      <div class="card" style="text-align:center; padding:12px;">
+        <p style="margin:0; font-size:12px; opacity:0.8;">Car Availability</p>
+        <h2 id="detail-car-avail" style="margin:4px 0 0 0; font-size:24px;">0</h2>
+        <p id="detail-car-total" class="form-note" style="margin-top:2px;">of 0 slots</p>
+      </div>
+      <div class="card" style="text-align:center; padding:12px;">
+        <p style="margin:0; font-size:12px; opacity:0.8;">Bike Availability</p>
+        <h2 id="detail-bike-avail" style="margin:4px 0 0 0; font-size:24px;">0</h2>
+        <p id="detail-bike-total" class="form-note" style="margin-top:2px;">of 0 slots</p>
+      </div>
+    </div>
+
+    <!-- Full Parking Notification & Alternatives (US10) -->
+    <div id="detail-full-warning" class="alert-banner alert-warning" style="display:none; margin-bottom:16px;">
+      <strong>⚠️ Facility Full Alert</strong>
+      <p style="margin:4px 0 0 0; font-size:13px;">Selected facility has zero open slots for your chosen vehicle type. See nearby alternative options below:</p>
+    </div>
+
+    <div id="detail-alternatives-container" style="display:none; margin-bottom:20px;">
+      <h3 style="margin-bottom: 8px;">Nearby Alternatives</h3>
+      <div id="detail-alternatives-list" style="display:flex; flex-direction:column; gap:8px;">
+        <!-- Dynamic Alternative Cards -->
+      </div>
+    </div>
+
+    <!-- Booking Form Header -->
+    <div class="card">
+      <h3 style="margin-bottom: 12px;">Reserve a Slot</h3>
+      
+      <!-- Vehicle Type Selection (US04/US09) -->
+      <div class="form-group">
+        <label>Select Vehicle Type</label>
+        <div style="display:flex; gap:10px;">
+          <button type="button" id="vtype-car-btn" class="btn btn-primary btn-sm" style="flex:1;" onclick="setBookingVehicleType('Car')">🚗 Car</button>
+          <button type="button" id="vtype-bike-btn" class="btn btn-outline btn-sm" style="flex:1;" onclick="setBookingVehicleType('Bike')">🏍️ Bike</button>
+        </div>
+      </div>
+
+      <!-- Date Selection -->
+      <div class="form-group">
+        <label>Reservation Date</label>
+        <input type="date" id="book-date-input" onchange="validateBookingForm()" />
+      </div>
+
+      <!-- Time Slot Selection -->
+      <div class="form-group">
+        <label>Select Time Window</label>
+        <select id="book-time-input" onchange="validateBookingForm()">
+          <option value="09:00 - 11:00 AM">09:00 AM - 11:00 AM</option>
+          <option value="11:00 AM - 01:00 PM">11:00 AM - 01:00 PM</option>
+          <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+          <option value="05:00 PM - 07:00 PM">05:00 PM - 07:00 PM</option>
+          <option value="07:00 PM - 09:00 PM">07:00 PM - 09:00 PM</option>
+        </select>
+      </div>
+
+      <div id="booking-validation-error" class="alert-banner alert-error" style="display:none; margin-bottom:12px;">
+        <span>Please select a valid future date and time.</span>
+      </div>
+
+      <button id="btn-submit-booking" class="btn btn-primary" style="width:100%;" onclick="submitAdvanceBooking()">Confirm Advance Reservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING CONFIRMATION SCREEN -->
+<div id="view-booking-confirm" class="view-screen">
+  <div style="padding: 24px 20px; text-align:center;">
+    <div style="width:64px; height:64px; border-radius:50%; background:rgba(0,180,100,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto; font-size:32px;">
+      ✅
+    </div>
+    <h1>Booking Guaranteed!</h1>
+    <p class="subtitle" style="margin-bottom: 20px;">Your parking slot has been reserved successfully.</p>
+
+    <!-- Confirmation Receipt Card -->
+    <div class="card" style="text-align:left; margin-bottom: 24px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px; border-bottom:1px solid rgba(0,0,0,0.08); padding-bottom:8px;">
+        <span>Booking Code</span>
+        <strong id="confirm-code">PKG-89241</strong>
+      </div>
+      <div style="margin-bottom:8px;">
+        <span style="font-size:12px; opacity:0.8;">Facility Name</span>
+        <h3 id="confirm-facility-name" style="margin:2px 0 0 0;">Facility Name</h3>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div>
+          <span style="font-size:12px; opacity:0.8;">Vehicle Type</span>
+          <p id="confirm-vehicle" style="margin:2px 0 0 0; font-weight:bold;">Car</p>
+        </div>
+        <div>
+          <span style="font-size:12px; opacity:0.8;">Reserved Slot ID</span>
+          <p id="confirm-slot-id" style="margin:2px 0 0 0; font-weight:bold;">SLOT-A12</p>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <span style="font-size:12px; opacity:0.8;">Date</span>
+          <p id="confirm-date" style="margin:2px 0 0 0; font-weight:bold;">2025-05-20</p>
+        </div>
+        <div>
+          <span style="font-size:12px; opacity:0.8;">Time Slot</span>
+          <p id="confirm-time" style="margin:2px 0 0 0; font-weight:bold;">09:00 AM</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primary" style="width:100%;" onclick="showScreen('view-main'); showNav(true); switchTab('book');">View My Bookings</button>
+      <button class="btn btn-outline" style="width:100%;" onclick="showScreen('view-main'); showNav(true); switchTab('search');">Back to Search</button>
+    </div>
+  </div>
+</div>
+</div>
+<div class="bottom-nav" id="app-nav" style="display:none"><button class="nav-item" id="nav-search" onclick="switchTab('search')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>Search</button><button class="nav-item" id="nav-book" onclick="switchTab('book')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Bookings</button><button class="nav-item" id="nav-operator" onclick="switchTab('operator')"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Operator</button><button class="nav-item" id="nav-user" onclick="switchTab('user')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</button></div>
+<!-- MODAL: OTP PASSWORD RESET (US02) -->
+<div id="modal-otp" class="modal-overlay">
+  <div class="modal-content">
+    <h3>Account Recovery & OTP</h3>
+    <p class="subtitle" style="margin-bottom: 16px;">Request a verification code to reset your password.</p>
+    
+    <div class="form-group">
+      <label>Mobile Number or Email</label>
+      <input type="text" id="otp-identifier" placeholder="e.g. user@parking.com" />
+    </div>
+    <div style="margin-bottom: 12px;">
+      <button class="btn btn-secondary btn-sm" onclick="sendOtpCode()">Send OTP Code</button>
+    </div>
+
+    <div class="form-group">
+      <label>Enter 4-Digit OTP Code</label>
+      <input type="text" id="otp-code-input" placeholder="e.g. 1234" maxlength="4" />
+      <p class="form-note">Enter sample OTP: 1234</p>
+    </div>
+
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password" id="otp-new-password" placeholder="Enter new password" />
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top: 16px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-otp')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="verifyOtpAndReset()">Verify & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: OPERATOR LOG OFFLINE WALK-IN (US05) -->
+<div id="modal-offline-booking" class="modal-overlay">
+  <div class="modal-content">
+    <h3>Record Offline Walk-in</h3>
+    <p class="subtitle" style="margin-bottom: 14px;">Decrements real-time inventory for counter arrivals.</p>
+
+    <div class="form-group">
+      <label>Vehicle Category</label>
+      <select id="off-vehicle-type">
+        <option value="Car">Car (4-Wheeler)</option>
+        <option value="Bike">Bike (2-Wheeler)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Vehicle License Plate / Identifier</label>
+      <input type="text" id="off-license-input" placeholder="e.g. AB-1234" />
+    </div>
+
+    <div class="form-group">
+      <label>Driver Phone Number (Optional)</label>
+      <input type="text" id="off-phone-input" placeholder="e.g. +1 555-0199" />
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top: 16px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-offline-booking')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveOfflineBooking()">Record Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: OPERATOR EDIT FACILITY CAPACITY (US04) -->
+<div id="modal-facility-edit" class="modal-overlay">
+  <div class="modal-content">
+    <h3>Update Capacity & Details</h3>
+    <p class="subtitle" style="margin-bottom: 14px;">Configure total slots for cars and bikes.</p>
+
+    <div class="form-group">
+      <label>Facility Name</label>
+      <input type="text" id="edit-fac-name" />
+    </div>
+
+    <div class="form-group">
+      <label>Location Address</label>
+      <input type="text" id="edit-fac-location" />
+    </div>
+
+    <div class="form-group">
+      <label>Place Type</label>
+      <select id="edit-fac-type">
+        <option value="Shopping Mall">Shopping Mall</option>
+        <option value="Hospital">Hospital</option>
+        <option value="Commercial Complex">Commercial Complex</option>
+        <option value="Public Lot">Public Lot</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Total Car Capacity</label>
+      <input type="number" id="edit-fac-car-total" min="1" />
+    </div>
+
+    <div class="form-group">
+      <label>Total Bike Capacity</label>
+      <input type="number" id="edit-fac-bike-total" min="1" />
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top: 16px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-facility-edit')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveFacilityCapacity()">Save Setup</button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+function showScreen(id){document.querySelectorAll('.view-screen').forEach(function(s){s.classList.remove('active');});var e=document.getElementById(id);if(e)e.classList.add('active');}
+function openModal(id){var e=document.getElementById(id);if(e)e.classList.add('active');}
+function closeModal(id){var e=document.getElementById(id);if(e)e.classList.remove('active');}
+function showNav(on){document.getElementById('app-nav').style.display=on?'flex':'none';}
+function showToast(msg,icon){var t=document.getElementById('toast');document.getElementById('toast-msg').innerText=msg;document.getElementById('toast-icon').innerText=icon||'';t.style.display='flex';setTimeout(function(){t.style.display='none';},3500);}
+function switchTab(k){document.querySelectorAll('.tab-content').forEach(function(t){t.style.display='none';});document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});var t=document.getElementById('tab-'+k),n=document.getElementById('nav-'+k);if(t)t.style.display='block';if(n)n.classList.add('active');}
+</script>
+<script>
+// Application State
+let currentUser = {
+  name: "John Doe",
+  identifier: "user@parking.com",
+  role: "user",
+  vehicle: "Car"
+};
+
+let activeOnboardingSlide = 0;
+let selectedCategory = "All";
+let activeFacilityId = 1;
+let selectedBookingVehicle = "Car";
+let activeBookingFilter = "upcoming";
+
+// Dynamic Parking Data Store (Sample Data)
+let facilities = [
+  {
+    id: 1,
+    name: "Metro Grand Mall Garage",
+    location: "Downtown Central, 5th Ave",
+    type: "Shopping Mall",
+    carTotal: 60,
+    carBooked: 48,
+    bikeTotal: 40,
+    bikeBooked: 22,
+    distance: "0.8 km"
+  },
+  {
+    id: 2,
+    name: "City Care General Hospital",
+    location: "Healthcare Zone, Gate 2",
+    type: "Hospital",
+    carTotal: 40,
+    carBooked: 39,
+    bikeTotal: 30,
+    bikeBooked: 15,
+    distance: "1.2 km"
+  },
+  {
+    id: 3,
+    name: "Apex Commercial Hub",
+    location: "Financial District, Tech Park",
+    type: "Commercial Complex",
+    carTotal: 50,
+    carBooked: 50, // 0 Car Slots available -> Triggers US10 Full Warning
+    bikeTotal: 50,
+    bikeBooked: 48,
+    distance: "2.1 km"
+  },
+  {
+    id: 4,
+    name: "Plaza Square Public Lot",
+    location: "Market Street West",
+    type: "Public Lot",
+    carTotal: 35,
+    carBooked: 12,
+    bikeTotal: 25,
+    bikeBooked: 8,
+    distance: "2.5 km"
+  }
+];
+
+// User Bookings Store
+let userBookings = [
+  {
+    id: "PKG-89241",
+    facilityId: 1,
+    facilityName: "Metro Grand Mall Garage",
+    vehicleType: "Car",
+    slotId: "CAR-A14",
+    date: getTodayDateString(0),
+    time: "11:00 AM - 01:00 PM",
+    status: "Upcoming"
+  },
+  {
+    id: "PKG-10482",
+    facilityId: 2,
+    facilityName: "City Care General Hospital",
+    vehicleType: "Bike",
+    slotId: "BIKE-B03",
+    date: "2025-04-10",
+    time: "02:00 PM - 04:00 PM",
+    status: "Past"
+  }
+];
+
+// Operator Walk-in Entry Logs
+let operatorLogs = [
+  { time: "10:15 AM", vehicleType: "Car", plate: "AB-9821", facilityId: 1 },
+  { time: "09:40 AM", vehicleType: "Bike", plate: "BK-4412", facilityId: 1 }
+];
+
+// Helper Functions
+function getTodayDateString(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split('T')[0];
+}
+
+// Initial Setup on Load
+document.addEventListener('DOMContentLoaded', () => {
+  showNav(false);
+  document.getElementById('book-date-input').value = getTodayDateString(0);
+  document.getElementById('book-date-input').min = getTodayDateString(0);
+  renderFacilities();
+  populateOperatorFacilityDropdown();
+  renderOperatorDashboard();
+  renderBookings();
+});
+
+// Auth & Login Flows (US01, US02)
+function toggleAuthMode(mode) {
+  const loginTab = document.getElementById('auth-tab-login');
+  const regTab = document.getElementById('auth-tab-register');
+  const loginForm = document.getElementById('form-login');
+  const regForm = document.getElementById('form-register');
+  document.getElementById('auth-error-banner').style.display = 'none';
+
+  if (mode === 'login') {
+    loginTab.classList.add('active');
+    regTab.classList.remove('active');
+    loginForm.style.display = 'block';
+    regForm.style.display = 'none';
+  } else {
+    regTab.classList.add('active');
+    loginTab.classList.remove('active');
+    loginForm.style.display = 'none';
+    regForm.style.display = 'block';
+  }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const id = document.getElementById('login-identifier').value.trim();
+  const pass = document.getElementById('login-password').value.trim();
+  const errBanner = document.getElementById('auth-error-banner');
+  const errText = document.getElementById('auth-error-msg');
+
+  if (!id || !pass) {
+    errText.innerText = "Please enter both identifier and password.";
+    errBanner.style.display = 'block';
+    return;
+  }
+
+  if (pass !== "pass123" && pass.length < 4) {
+    errText.innerText = "Invalid credentials. Sample password is 'pass123'.";
+    errBanner.style.display = 'block';
+    return;
+  }
+
+  errBanner.style.display = 'none';
+  currentUser.identifier = id;
+  if (id.includes('operator')) {
+    currentUser.role = 'operator';
+  } else {
+    currentUser.role = 'user';
+  }
+
+  showToast("Logged in successfully", "user");
+  showScreen('view-onboarding');
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('reg-name').value.trim();
+  const id = document.getElementById('reg-identifier').value.trim();
+  const pass = document.getElementById('reg-password').value.trim();
+  const errBanner = document.getElementById('auth-error-banner');
+  const errText = document.getElementById('auth-error-msg');
+
+  if (id === "user@parking.com" || id === "operator@parking.com") {
+    errText.innerText = "Account already exists with this email or mobile number.";
+    errBanner.style.display = 'block';
+    return;
+  }
+
+  if (!name || !id || pass.length < 4) {
+    errText.innerText = "Please fill in all fields with valid credentials.";
+    errBanner.style.display = 'block';
+    return;
+  }
+
+  errBanner.style.display = 'none';
+  currentUser.name = name;
+  currentUser.identifier = id;
+  currentUser.vehicle = document.getElementById('reg-vehicle').value;
+
+  showToast("Account created successfully", "user");
+  showScreen('view-onboarding');
+}
+
+function handleLogout() {
+  showToast("Signed out", "user");
+  showNav(false);
+  showScreen('view-login');
+}
+
+function sendOtpCode() {
+  const id = document.getElementById('otp-identifier').value.trim();
+  if (!id) {
+    showToast("Please enter a valid mobile number or email", "bell");
+    return;
+  }
+  showToast("OTP sent: 1234", "bell");
+}
+
+function verifyOtpAndReset() {
+  const code = document.getElementById('otp-code-input').value.trim();
+  const newPass = document.getElementById('otp-new-password').value.trim();
+
+  if (code !== "1234") {
+    showToast("Invalid or expired OTP code", "alert-error");
+    return;
+  }
+  if (!newPass) {
+    showToast("Please enter a new password", "alert-error");
+    return;
+  }
+
+  closeModal('modal-otp');
+  showToast("Password updated successfully! Please sign in.", "heart");
+}
+
+// Onboarding Walkthrough (US03)
+function nextOnboardingSlide() {
+  document.getElementById(`slide-${activeOnboardingSlide + 1}`).style.display = 'none';
+  document.getElementById(`dot-${activeOnboardingSlide}`).classList.remove('active');
+  
+  activeOnboardingSlide++;
+  if (activeOnboardingSlide >= 3) {
+    finishOnboarding();
+    return;
+  }
+
+  document.getElementById(`slide-${activeOnboardingSlide + 1}`).style.display = 'block';
+  document.getElementById(`dot-${activeOnboardingSlide}`).classList.add('active');
+
+  if (activeOnboardingSlide === 2) {
+    document.getElementById('btn-onboarding-next').innerText = "Get Started";
+  }
+}
+
+function finishOnboarding() {
+  activeOnboardingSlide = 0;
+  showScreen('view-main');
+  showNav(true);
+  switchTab('search');
+}
+
+// Facility Search & Render (US07, US08, US12)
+function filterCategory(cat, btn) {
+  selectedCategory = cat;
+  const chips = btn.parentElement.querySelectorAll('.filter-chip');
+  chips.forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderFacilities();
+}
+
+function handleSearch() {
+  renderFacilities();
+}
+
+function resetSearch() {
+  document.getElementById('search-input').value = '';
+  selectedCategory = 'All';
+  renderFacilities();
+}
+
+function renderFacilities() {
+  const container = document.getElementById('facility-list');
+  const emptyState = document.getElementById('search-empty-state');
+  const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+
+  const filtered = facilities.filter(f => {
+    const matchesCat = selectedCategory === 'All' || f.type === selectedCategory;
+    const matchesQuery = f.name.toLowerCase().includes(query) || f.location.toLowerCase().includes(query);
+    return matchesCat && matchesQuery;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    emptyState.style.display = 'block';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  container.innerHTML = filtered.map(f => {
+    const openCars = f.carTotal - f.carBooked;
+    const openBikes = f.bikeTotal - f.bikeBooked;
+    const isCarFull = openCars <= 0;
+    const isBikeFull = openBikes <= 0;
+
+    return `
+      <div class="card" onclick="openFacilityDetail(${f.id})" style="cursor:pointer;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+          <div>
+            <h3 style="margin:0 0 2px 0;">${f.name}</h3>
+            <p class="subtitle" style="margin:0; font-size:13px;">${f.location} • ${f.distance}</p>
+          </div>
+          <span class="badge badge-tag">${f.type}</span>
+        </div>
+        
+        <div style="display:flex; gap:12px; margin-top:10px;">
+          <span class="badge ${isCarFull ? 'badge-sample' : ''}" style="background:${isCarFull ? 'rgba(200,0,0,0.1)' : 'rgba(0,180,100,0.1)'};">
+            🚗 Cars: <strong>${openCars}/${f.carTotal}</strong> open
+          </span>
+          <span class="badge ${isBikeFull ? 'badge-sample' : ''}" style="background:${isBikeFull ? 'rgba(200,0,0,0.1)' : 'rgba(0,180,100,0.1)'};">
+            🏍️ Bikes: <strong>${openBikes}/${f.bikeTotal}</strong> open
+          </span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function triggerLiveSync() {
+  showToast("Real-time availability refreshed", "chart");
+  renderFacilities();
+  renderOperatorDashboard();
+}
+
+// Facility Detail & Advance Booking Flow (US08, US09, US10)
+function openFacilityDetail(id) {
+  activeFacilityId = id;
+  const fac = facilities.find(f => f.id === id);
+  if (!fac) return;
+
+  document.getElementById('detail-name').innerText = fac.name;
+  document.getElementById('detail-location').innerText = fac.location;
+  document.getElementById('detail-place-type-badge').innerText = fac.type;
+
+  const openCars = fac.carTotal - fac.carBooked;
+  const openBikes = fac.bikeTotal - fac.bikeBooked;
+
+  document.getElementById('detail-car-avail').innerText = openCars;
+  document.getElementById('detail-car-total').innerText = `of ${fac.carTotal} slots`;
+  document.getElementById('detail-bike-avail').innerText = openBikes;
+  document.getElementById('detail-bike-total').innerText = `of ${fac.bikeTotal} slots`;
+
+  setBookingVehicleType(selectedBookingVehicle);
+  showNav(false);
+  showScreen('view-facility-detail');
+}
+
+function setBookingVehicleType(type) {
+  selectedBookingVehicle = type;
+  const carBtn = document.getElementById('vtype-car-btn');
+  const bikeBtn = document.getElementById('vtype-bike-btn');
+
+  if (type === 'Car') {
+    carBtn.className = 'btn btn-primary btn-sm';
+    bikeBtn.className = 'btn btn-outline btn-sm';
+  } else {
+    carBtn.className = 'btn btn-outline btn-sm';
+    bikeBtn.className = 'btn btn-primary btn-sm';
+  }
+
+  checkFullStateAndAlternatives();
+}
+
+function checkFullStateAndAlternatives() {
+  const fac = facilities.find(f => f.id === activeFacilityId);
+  if (!fac) return;
+
+  const available = selectedBookingVehicle === 'Car' 
+    ? (fac.carTotal - fac.carBooked) 
+    : (fac.bikeTotal - fac.bikeBooked);
+
+  const fullWarning = document.getElementById('detail-full-warning');
+  const alternativesContainer = document.getElementById('detail-alternatives-container');
+  const alternativesList = document.getElementById('detail-alternatives-list');
+  const submitBtn = document.getElementById('btn-submit-booking');
+
+  if (available <= 0) {
+    fullWarning.style.display = 'block';
+    submitBtn.disabled = true;
+
+    // Find nearby alternatives with open capacity (US10)
+    const altFacilities = facilities.filter(f => {
+      if (f.id === activeFacilityId) return false;
+      const openCount = selectedBookingVehicle === 'Car' ? (f.carTotal - f.carBooked) : (f.bikeTotal - f.bikeBooked);
+      return openCount > 0;
+    });
+
+    if (altFacilities.length > 0) {
+      alternativesContainer.style.display = 'block';
+      alternativesList.innerHTML = altFacilities.map(alt => {
+        const altOpen = selectedBookingVehicle === 'Car' ? (alt.carTotal - alt.carBooked) : (alt.bikeTotal - alt.bikeBooked);
+        return `
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px;">
+            <div>
+              <strong>${alt.name}</strong>
+              <p class="subtitle" style="margin:2px 0 0 0; font-size:12px;">${alt.distance} • ${altOpen} ${selectedBookingVehicle} slots available</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openFacilityDetail(${alt.id})">Book Here</button>
+          </div>
+        `;
+      }).join('');
+    } else {
+      alternativesContainer.style.display = 'block';
+      alternativesList.innerHTML = `<div class="card"><p style="margin:0;">No nearby alternative options found with available capacity.</p></div>`;
+    }
+  } else {
+    fullWarning.style.display = 'none';
+    alternativesContainer.style.display = 'none';
+    submitBtn.disabled = false;
+  }
+}
+
+function validateBookingForm() {
+  const dateVal = document.getElementById('book-date-input').value;
+  const errDiv = document.getElementById('booking-validation-error');
+  const todayStr = getTodayDateString(0);
+
+  if (!dateVal || dateVal < todayStr) {
+    errDiv.innerText = "Past dates or invalid dates cannot be selected for advance booking.";
+    errDiv.style.display = 'block';
+    return false;
+  }
+
+  errDiv.style.display = 'none';
+  return true;
+}
+
+function submitAdvanceBooking() {
+  if (!validateBookingForm()) return;
+
+  const fac = facilities.find(f => f.id === activeFacilityId);
+  if (!fac) return;
+
+  const available = selectedBookingVehicle === 'Car' 
+    ? (fac.carTotal - fac.carBooked) 
+    : (fac.bikeTotal - fac.bikeBooked);
+
+  if (available <= 0) {
+    showToast("Selected vehicle type has no open slots!", "alert-error");
+    return;
+  }
+
+  // Decrement inventory (US05, US12)
+  if (selectedBookingVehicle === 'Car') {
+    fac.carBooked += 1;
+  } else {
+    fac.bikeBooked += 1;
+  }
+
+  const bookingCode = "PKG-" + Math.floor(10000 + Math.random() * 90000);
+  const dateVal = document.getElementById('book-date-input').value;
+  const timeVal = document.getElementById('book-time-input').value;
+  const slotId = (selectedBookingVehicle === 'Car' ? 'CAR-' : 'BIKE-') + (Math.floor(Math.random() * 30) + 1);
+
+  const newBooking = {
+    id: bookingCode,
+    facilityId: fac.id,
+    facilityName: fac.name,
+    vehicleType: selectedBookingVehicle,
+    slotId: slotId,
+    date: dateVal,
+    time: timeVal,
+    status: "Upcoming"
+  };
+
+  userBookings.unshift(newBooking);
+
+  // Populate Confirmation Screen
+  document.getElementById('confirm-code').innerText = bookingCode;
+  document.getElementById('confirm-facility-name').innerText = fac.name;
+  document.getElementById('confirm-vehicle').innerText = selectedBookingVehicle;
+  document.getElementById('confirm-slot-id').innerText = slotId;
+  document.getElementById('confirm-date').innerText = dateVal;
+  document.getElementById('confirm-time').innerText = timeVal;
+
+  renderFacilities();
+  renderOperatorDashboard();
+  renderBookings();
+
+  showScreen('view-booking-confirm');
+  showToast("Slot Reserved Successfully!", "heart");
+}
+
+// User Bookings Management (US11)
+function switchBookingTab(tab) {
+  activeBookingFilter = tab;
+  document.getElementById('book-tab-upcoming').classList.toggle('active', tab === 'upcoming');
+  document.getElementById('book-tab-past').classList.toggle('active', tab === 'past');
+  renderBookings();
+}
+
+function renderBookings() {
+  const container = document.getElementById('bookings-list');
+  const emptyState = document.getElementById('bookings-empty-state');
+
+  const filtered = userBookings.filter(b => {
+    return activeBookingFilter === 'upcoming' ? b.status === 'Upcoming' : b.status !== 'Upcoming';
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    emptyState.style.display = 'block';
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  container.innerHTML = filtered.map(b => {
+    return `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span class="badge badge-tag">${b.id}</span>
+          <span class="badge ${b.status === 'Upcoming' ? 'badge-sample' : ''}">${b.status}</span>
+        </div>
+        <h3 style="margin:0 0 4px 0;">${b.facilityName}</h3>
+        <p class="subtitle" style="margin:0 0 8px 0; font-size:13px;">
+          ${b.vehicleType} Slot: <strong>${b.slotId}</strong> | Date: <strong>${b.date}</strong>
+        </p>
+        <p class="form-note" style="margin-bottom:12px;">Time: ${b.time}</p>
+        ${b.status === 'Upcoming' ? `
+          <button class="btn btn-outline btn-sm" style="width:100%; border-color:var(--color-error, red);" onclick="cancelBooking('${b.id}')">Cancel Reservation</button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function cancelBooking(id) {
+  const idx = userBookings.findIndex(b => b.id === id);
+  if (idx !== -1) {
+    const booking = userBookings[idx];
+    const fac = facilities.find(f => f.id === booking.facilityId);
+    if (fac) {
+      if (booking.vehicleType === 'Car' && fac.carBooked > 0) fac.carBooked--;
+      if (booking.vehicleType === 'Bike' && fac.bikeBooked > 0) fac.bikeBooked--;
+    }
+    booking.status = "Cancelled";
+    renderFacilities();
+    renderOperatorDashboard();
+    renderBookings();
+    showToast("Booking cancelled & inventory restored", "bell");
+  }
+}
+
+// Operator Tools & Daily Dashboard (US04, US05, US06)
+function populateOperatorFacilityDropdown() {
+  const select = document.getElementById('operator-facility-select');
+  select.innerHTML = facilities.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+}
+
+function loadOperatorFacilityData() {
+  const select = document.getElementById('operator-facility-select');
+  activeFacilityId = parseInt(select.value, 10);
+  renderOperatorDashboard();
+}
+
+function renderOperatorDashboard() {
+  const fac = facilities.find(f => f.id === activeFacilityId);
+  if (!fac) return;
+
+  const carAvail = fac.carTotal - fac.carBooked;
+  const bikeAvail = fac.bikeTotal - fac.bikeBooked;
+
+  document.getElementById('op-car-total').innerText = fac.carTotal;
+  document.getElementById('op-car-booked').innerText = fac.carBooked;
+  document.getElementById('op-car-avail').innerText = carAvail;
+  document.getElementById('op-car-status-badge').innerText = carAvail <= 0 ? "FULL" : "OPEN";
+
+  document.getElementById('op-bike-total').innerText = fac.bikeTotal;
+  document.getElementById('op-bike-booked').innerText = fac.bikeBooked;
+  document.getElementById('op-bike-avail').innerText = bikeAvail;
+  document.getElementById('op-bike-status-badge').innerText = bikeAvail <= 0 ? "FULL" : "OPEN";
+
+  // Render recent logs
+  const logContainer = document.getElementById('operator-log-list');
+  const facLogs = operatorLogs.filter(l => l.facilityId === activeFacilityId);
+  if (facLogs.length === 0) {
+    logContainer.innerHTML = `<div class="card"><p style="margin:0; font-size:13px;">No walk-in entries recorded today.</p></div>`;
+  } else {
+    logContainer.innerHTML = facLogs.map(l => `
+      <div class="session-item" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>${l.vehicleType}: ${l.plate}</strong>
+          <p class="form-note" style="margin:2px 0 0 0;">Logged at ${l.time}</p>
+        </div>
+        <span class="badge badge-tag">Walk-in</span>
+      </div>
+    `).join('');
+  }
+}
+
+function saveOfflineBooking() {
+  const fac = facilities.find(f => f.id === activeFacilityId);
+  if (!fac) return;
+
+  const type = document.getElementById('off-vehicle-type').value;
+  const plate = document.getElementById('off-license-input').value.trim() || "WALK-IN";
+  const carAvail = fac.carTotal - fac.carBooked;
+  const bikeAvail = fac.bikeTotal - fac.bikeBooked;
+
+  if (type === 'Car' && carAvail <= 0) {
+    showToast("Cannot log offline entry: No available Car slots!", "alert-error");
+    return;
+  }
+  if (type === 'Bike' && bikeAvail <= 0) {
+    showToast("Cannot log offline entry: No available Bike slots!", "alert-error");
+    return;
+  }
+
+  if (type === 'Car') fac.carBooked++;
+  else fac.bikeBooked++;
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  operatorLogs.unshift({
+    time: timeStr,
+    vehicleType: type,
+    plate: plate,
+    facilityId: activeFacilityId
+  });
+
+  closeModal('modal-offline-booking');
+  renderFacilities();
+  renderOperatorDashboard();
+  showToast("Offline walk-in recorded & slot decremented", "chart");
+}
+
+function openEditFacilityModal() {
+  const fac = facilities.find(f => f.id === activeFacilityId);
+  if (!fac) return;
+
+  document.getElementById('edit-fac-name').value = fac.name;
+  document.getElementById('edit-fac-location').value = fac.location;
+  document.getElementById('edit-fac-type').value = fac.type;
+  document.getElementById('edit-fac-car-total').value = fac.carTotal;
+  document.getElementById('edit-fac-bike-total').value = fac.bikeTotal;
+
+  openModal('modal-facility-edit');
+}
+
+function saveFacilityCapacity() {
+  const fac = facilities.find(f => f.id === activeFacilityId);
+  if (!fac) return;
+
+  const name = document.getElementById('edit-fac-name').value.trim();
+  const location = document.getElementById('edit-fac-location').value.trim();
+  const type = document.getElementById('edit-fac-type').value;
+  const carTotal = parseInt(document.getElementById('edit-fac-car-total').value, 10);
+  const bikeTotal = parseInt(document.getElementById('edit-fac-bike-total').value, 10);
+
+  if (!name || !location || isNaN(carTotal) || isNaN(bikeTotal) || carTotal <= 0 || bikeTotal <= 0) {
+    showToast("Invalid capacity inputs. Capacity must be > 0", "alert-error");
+    return;
+  }
+
+  fac.name = name;
+  fac.location = location;
+  fac.type = type;
+  fac.carTotal = carTotal;
+  fac.bikeTotal = bikeTotal;
+
+  closeModal('modal-facility-edit');
+  populateOperatorFacilityDropdown();
+  renderFacilities();
+  renderOperatorDashboard();
+  showToast("Facility capacity updated", "heart");
+}
+
+// User Settings & Privacy Controls (US13)
+function savePrivacySettings() {
+  const loc = document.getElementById('privacy-location').checked;
+  const ana = document.getElementById('privacy-analytics').checked;
+  const notif = document.getElementById('privacy-notifications').checked;
+
+  showToast("Privacy preferences saved successfully", "user");
+}
+</script>
+<script>document.addEventListener('DOMContentLoaded',function(){switchTab('search');if(!document.querySelector('.view-screen.active')){var f=document.querySelector('.view-screen');if(f)f.classList.add('active');}});</script>
+</body></html>

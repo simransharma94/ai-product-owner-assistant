@@ -37,3 +37,11 @@ def run_agent(system_prompt: str, human_prompt: str, **inputs) -> str:
     if isinstance(content, list):
         content = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
     return content
+
+
+def context(state: dict) -> str:
+    return (
+        f"Product name: {state.get('product_name') or 'Not given'}\n"
+        f"Product type: {state.get('product_type') or 'Not given'}\n"
+        f"Domain constraints: {state.get('domain_notes') or 'None'}"
+    )

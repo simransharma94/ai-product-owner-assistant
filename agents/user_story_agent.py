@@ -1,5 +1,5 @@
 import re
-from llm import run_agent
+from llm import run_agent, context
 from prompts.agent_prompts import STORY_LIST_PROMPT, AC_PROMPT
 
 
@@ -11,15 +11,14 @@ def _split(text: str) -> list[str]:
 def user_story_agent(state: dict) -> dict:
     story_list = run_agent(
         STORY_LIST_PROMPT,
-        "Requirement analysis:\n{analysis}\n\nPrevious stories (if any):\n{stories}\n\nProduct Owner feedback (if any):\n{feedback}",
-        analysis=state["analysis"],
-        stories=state.get("stories", "None"),
-        feedback=state.get("feedback", "None"),
+        "Product context:\n{ctx}\n\nRequirement analysis:\n{analysis}"
+        "\n\nPrevious stories (if any):\n{stories}\n\nProduct Owner feedback (if any):\n{feedback}",
+        ctx=context(state), analysis=state["analysis"],
+        stories=state.get("stories", "None"), feedback=state.get("feedback", "None"),
     )
     stories = _split(story_list)
     if not stories:
         return {"stories": story_list}
-
     done = []
     for i in range(0, len(stories), 3):
         batch = "\n\n".join(stories[i:i + 3])

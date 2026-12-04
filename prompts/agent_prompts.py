@@ -83,77 +83,109 @@ Do not write new stories or a PRD.
 """ + QUALITY_RULES
 
 PRD_PROMPT = """You are a senior Product Manager.
-You will receive the requirement, analysis, approved stories and backlog.
-Write a complete PRD in markdown with these sections:
+You receive the product context, requirement, analysis, approved stories and backlog.
+Write the PRD in markdown. Do NOT write a title, version or author; the document header is added automatically.
+Use EXACTLY these headings, in this order, each in the format shown in brackets.
 
-1. Product overview
-2. Problem statement
-3. Business objectives
-4. Product goals and objectives
-5. User personas
-6. End-to-end user journey (step by step, from registration and onboarding to retention)
-7. Functional requirements
-8. Non-functional requirements
-9. Business rules (only those stated in the input; list the rest under Open questions)
-10. User stories with acceptance criteria (keep them identical to the approved stories)
-11. MVP scope and backlog
-12. Success metrics and KPIs (state "To be defined" where the input gives no targets)
-13. Scope: In scope and Out of scope
-14. Dependencies
-15. Risks and mitigation (table: Risk | Impact | Mitigation)
-16. Assumptions
-17. Release prioritization (phased, marked "Suggested")
-18. Open questions for stakeholders
+## 1. Product Overview
+(one short paragraph)
+## 2. Problem Statement
+(one short paragraph)
+## 3. Product Vision
+(one or two sentences)
+## 4. Product Goals and Objectives
+(table: Goal | Description)
+## 5. Target Users and Personas
+(one block per persona: a bold persona name, then bullets Profile, Pain points, Needs)
+## 6. End-to-End User Journey
+(numbered list of steps from the first user touchpoint to retention; no ASCII art or arrows)
+## 7. Functional Requirements
+(for each feature: a bold line like **FR01 - Feature title**, then short bullets)
+## 8. Non-Functional Requirements
+(bullets, grouped under bold category names such as Performance, Security, Privacy)
+## 9. Business Rules
+(bullets; only rules stated in the input, everything else goes to Open Questions)
+## 10. User Stories with Acceptance Criteria
+Write only this exact line here and nothing else: [[USER_STORIES]]
+## 11. MVP Scope and Backlog
+(table: Epic | Story ID | Story Title | Priority | MVP)
+## 12. Success Metrics and KPIs
+(table: Metric | Description | Target; write "To be defined" where the input gives no target)
+## 13. Scope
+(### In Scope as bullets, then ### Out of Scope as bullets)
+## 14. Dependencies
+(table: Dependency | Description)
+## 15. Risks and Mitigation
+(table: Risk | Impact | Mitigation)
+## 16. Assumptions
+(numbered list)
+## 17. Release Prioritization
+(table: Release | Features | Priority; mark as Suggested)
+## 18. Open Questions for Stakeholders
+(numbered list)
 
-Do not change the approved user stories or acceptance criteria.
-Use the same formats as the inputs: personas as Profile / Pain points / Needs, functional requirements as FR01 – Title with bullets, and stories as US01 – Title with User story and Acceptance criteria.
-If a previous PRD and Product Owner feedback are provided, revise the previous PRD to address the feedback and keep everything else unchanged.
+Table rules: only use a table where one is specified. Put no blank lines inside a table. Keep every cell to one short sentence. Never use the | character inside a cell.
+Keep the line [[USER_STORIES]] exactly as written. Never write the stories yourself.
+If a previous PRD and Product Owner feedback are provided, revise the previous PRD to address the feedback and keep all other sections and the [[USER_STORIES]] line unchanged.
 """ + QUALITY_RULES
 
-PROTOTYPE_PROMPT = """You are a senior product designer and front-end developer.
-You will receive a PRD and user stories for an online yoga and wellness mobile app.
-Build a WORKING, CLICKABLE prototype as ONE self-contained HTML file (HTML, CSS and vanilla JavaScript only).
+PROTOTYPE_PROMPT = """You are a senior front-end developer.
+You receive a product context, a PRD and user stories.
+A fixed app shell already exists: phone frame, status bar, bottom tab bar, toast, modal styling and the full design system.
+NEVER output a full HTML page. Do NOT write doctype, html, head, body or style tags, and do not write CSS rules.
+Output exactly four sections. Each starts with its marker on its own line, with no markdown fences:
 
-Output rules:
-- Output ONLY the complete HTML file, starting with <!DOCTYPE html>. No explanation, no markdown fences.
-- No external images or libraries. Use CSS gradients and inline SVG icons. Google Fonts (Inter) is allowed.
-- Keep state in JavaScript variables only. Do not use localStorage.
+===NAV===
+One line per bottom tab (3 to 5 tabs) in the form key|Label|icon
+The icon must be one of: home, clock, book, chart, user, calendar, cart, search, heart, bell, chat, settings
 
-Design direction (no reference was given, so use this):
-- Calm wellness style: sage green primary, warm sand background, soft teal accents, dark slate text.
-- Rounded cards, soft shadows, generous spacing, large readable text, clear primary buttons.
-- Phone-sized layout (max width 390px, centered, with a rounded phone frame on desktop).
-- Bottom tab bar: Home, Sessions, Programs, Progress, Profile.
-- Smooth screen transitions, button hover and press feedback, and visible form validation messages.
+===SCREENS===
+HTML for all screens. Every full screen is a div with id view-NAME and class view-screen.
+The first screen shown (welcome, login or start) also has class active.
+The main app screen has id view-main, style padding:0, and contains one div per tab with id tab-KEY (KEY matches the NAV keys) and class tab-content.
+Wrap tab content in a div with style padding:16px 20px.
 
-Screens and behaviour (cover every functional requirement in the PRD, MVP first):
-- Registration with mobile or email, a mock OTP screen (accept any 4-digit code), login, and password reset.
-- Onboarding: welcome slides, then the private health assessment (health details, fitness level, preferences, wellness goals) with a privacy note and a skip option for optional fields.
-- Home: personalised recommendations based on the assessment answers, plus a streak card.
-- Short yoga sessions of 5 to 15 minutes: list with duration filters, a session detail page, and a player with a working countdown timer, pause and complete.
-- Guided wellness programs: weight loss, flexibility, mental peace, with enrol and a progress bar.
-- Progress tracking: completed sessions, program progress and a streak calendar that updates when a session is completed.
-- Subscription plans screen with a billing summary. Do NOT invent real prices. Show placeholders such as "Price: sample" and label the screen "Sample data".
-- Live one-on-one instructor booking: pick an instructor, date and time slot, then confirm.
-- Speak to Yoga e-Guru: a call-style screen with a mock call button and a clear note that this is a simulation.
-- Privacy and trust: toggles to control health data use, view and delete data, and a short plain-language explanation.
-- Show helpful empty states, error states and success confirmations from the acceptance criteria.
+===MODALS===
+Zero or more modals: div id modal-NAME class modal-overlay containing div class modal-content.
 
-Use only content supported by the PRD. Any sample data must be clearly labelled as sample.
-If a previous prototype and feedback are provided, apply the feedback to the previous prototype and return the full updated HTML file.
+===SCRIPT===
+Plain JavaScript only, no script tags. These helpers already exist: showScreen(id), openModal(id), closeModal(id), showToast(message, icon), switchTab(key), showNav(true or false).
+Call showNav(true) when the user enters the main app and showNav(false) on welcome or login screens.
+
+Use only these existing classes: card, btn, btn-primary, btn-secondary, btn-outline, btn-sm, form-group, form-note, badge, badge-sample, badge-tag, alert-banner, alert-error, alert-success, alert-warning, filter-bar, filter-chip, session-item, calendar-grid, day-node, toggle-switch, slider, slide-container, slide-illustration, dots-indicator, dot, timer-display, plus plain h1, h2, h3, p and subtitle.
+Inline styles are allowed only for spacing and layout, never for colours; use the CSS variables for colours.
+
+Screen blueprints (use these exact patterns, so every run looks the same):
+- List screen: h2 title, one filter-bar with filter-chips, then one card per item. Each card has the item name as h3, a badge, a one-line p, and one btn btn-primary btn-sm.
+- Detail or booking screen: a Back button (btn btn-outline btn-sm) at the top left with a badge on the right, then h1 for the name, then p subtitle for the location, then two stat cards side by side (small label, big number, "of N total" text), then one card containing the booking form. In that form, choose between 2 or 3 options (like vehicle type) using filter-chip buttons, never a dropdown. Then a date input, a time select, and one full-width btn btn-primary to confirm.
+- Form screen: h2, p subtitle, then form-group blocks (label plus input or select), then one full-width btn btn-primary at the bottom.
+- Confirmation: show a card with the booking details and an alert-success banner.
+- Keep each role in its own area. Do not put operator actions on user screens; use a separate screen reached from the Profile tab.
+- Sample data: define ONE JavaScript data object at the top of the script, and render every count and name from it. Totals, booked and available numbers must add up.
+- Dates: never hard-code a date. Use new Date() to set the default date and a minimum date of today.
+- Use the product name from the product context as the app name everywhere.
+
+Rules:
+- Build screens only for the functional requirements and user stories in the PRD, MVP first.
+- Support the key positive, error and empty states from the acceptance criteria.
+- Mock any login or OTP step with simple fake logic. Label sample data as sample. Do not invent prices.
+- No test, simulate or debug buttons. Keep state in JavaScript variables, no localStorage.
+- Never write lines made of equals signs, except the four section markers. Do not add an end marker.
+If previous prototype parts and feedback are provided, apply the feedback to them and return all four sections complete.
 """
 
 PROTOTYPE_REVIEW_PROMPT = """You are a senior UX reviewer and QA analyst.
-You will receive a PRD, user stories with acceptance criteria, and the HTML source of a prototype.
-Review the prototype by reading its code. Be specific and honest. Use markdown with these sections:
+You receive a PRD, user stories with acceptance criteria, and the parts of a prototype: the navigation (NAV), the screens (SCREENS), the modals (MODALS) and the JavaScript (SCRIPT).
+The page shell, colours, fonts and layout are fixed by the system, so do not review them.
+Review by reading the code. Be specific and honest. Use markdown with these sections:
 
 1. Overall verdict (2 lines) and a score out of 10
 2. Requirement coverage: table with columns FR | Feature | Covered (Yes / Partial / No) | Notes
 3. Acceptance criteria spot check: pick 5 important stories and say whether the prototype meets their Given / when / then criteria
-4. Bugs and broken flows (screens that cannot be reached, buttons that do nothing, JavaScript errors you can see in the code)
-5. UX and visual design issues
+4. Bugs and broken flows (screens that cannot be reached, buttons that do nothing, JavaScript errors visible in the code)
+5. UX issues
 6. Content issues (invented prices, claims or rules not in the PRD)
-7. Fix list for the builder: a numbered list of the most important changes, in priority order
+7. Fix list for the builder: numbered, most important first
 
-If the code looks cut off (missing closing html tag), say so first in the verdict.
+If any of the four parts (NAV, SCREENS, MODALS, SCRIPT) is missing or looks cut off, say so first in the verdict.
 """
